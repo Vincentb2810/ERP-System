@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projekte · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body data-page="projekte" data-title-key="projekte.title" data-sub-key="projekte.subtitle">
+
+<div id="erp-shell-mount">
+  <div class="panel">
+    <div class="panel-header" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-i18n="projekte.new"></button>
+    </div>
+    <div class="panel-body flush">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th data-i18n="projekte.col.name"></th>
+            <th data-i18n="projekte.col.typ"></th>
+            <th data-i18n="projekte.col.kunde"></th>
+            <th data-i18n="projekte.col.team"></th>
+            <th data-i18n="projekte.col.status"></th>
+          </tr>
+        </thead>
+        <tbody id="projekte-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/api.js"></script>
+<script src="js/testdata.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function () {
+  var STATUS = {
+    geplant: { cls: "neutral", key: "projekte.status.geplant" },
+    laufend: { cls: "neutral", key: "projekte.status.laufend" },
+    abgeschlossen: { cls: "success", key: "projekte.status.abgeschlossen" }
+  };
+  var TYP_KEY = { intern: "projekte.typ.intern", extern: "projekte.typ.extern" };
+
+  function customerName(id) {
+    var c = window.ERP_TESTDATA.customers.find(function (x) { return x.id === id; });
+    return c ? c.name : id;
+  }
+
+  function render() {
+    var tbody = document.getElementById("projekte-tbody");
+    tbody.innerHTML = window.ERP_TESTDATA.projects.map(function (p) {
+      var s = STATUS[p.status];
+      var clickable = p.typ === "extern" && p.kundeId;
+      var rowOpen = clickable
+        ? '<tr onclick="location.href=\'kunde-detail.html?id=' + p.kundeId + '\'" style="cursor:pointer">'
+        : '<tr>';
+      var kundeCell = clickable ? customerName(p.kundeId) : '—';
+      var teamCell = p.team.join(', ');
+      return rowOpen +
+        '<td>' + p.name + '</td>' +
+        '<td data-i18n="' + TYP_KEY[p.typ] + '"></td>' +
+        '<td>' + kundeCell + '</td>' +
+        '<td>' + teamCell + '</td>' +
+        '<td><span class="badge ' + s.cls + '" data-i18n="' + s.key + '"></span></td>' +
+        '</tr>';
+    }).join("");
+    window.ErpI18n.applyTranslations(tbody);
+  }
+
+  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("erp:lang-changed", render);
+})();
+</script>
+</body>
+</html>

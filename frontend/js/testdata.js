@@ -41,6 +41,21 @@ window.ERP_TESTDATA = {
     { sku: "P-1005", name: "Testprodukt 5", bestand: 310, mindestbestand: 80,  preisEur: 59.90 }
   ],
 
+  projects: [
+    { id: "PR-001", name: "Interne Systemmigration", typ: "intern", kundeId: null,
+      team: ["Testuser 1", "Testuser 4"], status: "laufend" },
+    { id: "PR-002", name: "Webshop-Relaunch", typ: "extern", kundeId: "K-002",
+      team: ["Testuser 2", "Testuser 3"], status: "laufend" },
+    { id: "PR-003", name: "Lagerprozess-Optimierung", typ: "intern", kundeId: null,
+      team: ["Testuser 4"], status: "geplant" },
+    { id: "PR-004", name: "ERP-Anbindung Testkunde 4", typ: "extern", kundeId: "K-004",
+      team: ["Testuser 1", "Testuser 2", "Testuser 3"], status: "abgeschlossen" },
+    { id: "PR-005", name: "Rollout CRM-Schulung", typ: "extern", kundeId: "K-001",
+      team: ["Testuser 2"], status: "geplant" },
+    { id: "PR-006", name: "Interne Prozessdokumentation", typ: "intern", kundeId: null,
+      team: ["Testuser 3", "Testuser 4"], status: "abgeschlossen" }
+  ],
+
   orders: [
     { nummer: "AU-2026-0287", kundeId: "K-001", datum: "2026-10-20", betragEur: 3620, status: "abgeschlossen" },
     { nummer: "AU-2026-0288", kundeId: "K-003", datum: "2026-10-19", betragEur: 1180, status: "offen" },
@@ -62,5 +77,15 @@ window.ERP_TESTDATA = {
     { name: "Testuser 2", email: "testuser2@testfirma.de", rolle: "Vertrieb", status: "aktiv" },
     { name: "Testuser 3", email: "testuser3@testfirma.de", rolle: "Buchhaltung", status: "aktiv" },
     { name: "Testuser 4", email: "testuser4@testfirma.de", rolle: "Lager", status: "inaktiv" }
+  ],
+
+    // Für die Dashboard-Diagramme: Umsatz der letzten 6 Monate.
+  revenueHistory: [
+    { monat: "Mai",  betragEur: 31200 },
+    { monat: "Jun",  betragEur: 38750 },
+    { monat: "Jul",  betragEur: 35420 },
+    { monat: "Aug",  betragEur: 29980 },
+    { monat: "Sep",  betragEur: 41600 },
+    { monat: "Okt",  betragEur: 48250 }
   ]
 };

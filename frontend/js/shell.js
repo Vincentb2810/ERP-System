@@ -9,15 +9,25 @@
   "use strict";
 
   var AUTH_KEY = "erp.auth"; // { company, email, tutorial }
+  var COLLAPSE_KEY = "erp.sidebar.collapsed";
 
   var NAV = [
-    { id: "dashboard", href: "index.html", labelKey: "nav.dashboard" },
-    { id: "kunden", href: "kunden.html", labelKey: "nav.kunden" },
-    { id: "produkte", href: "produkte.html", labelKey: "nav.produkte" },
-    { id: "auftraege", href: "auftraege.html", labelKey: "nav.auftraege" },
-    { id: "rechnungen", href: "rechnungen.html", labelKey: "nav.rechnungen" },
-    { id: "benutzer", href: "benutzer.html", labelKey: "nav.benutzer" }
+    { id: "dashboard", href: "index.html", labelKey: "nav.dashboard", shortKey: "nav.short.dashboard" },
+    { id: "kunden", href: "kunden.html", labelKey: "nav.kunden", shortKey: "nav.short.kunden" },
+    { id: "produkte", href: "produkte.html", labelKey: "nav.produkte", shortKey: "nav.short.produkte" },
+    { id: "projekte", href: "projekte.html", labelKey: "nav.projekte", shortKey: "nav.short.projekte" },
+    { id: "auftraege", href: "auftraege.html", labelKey: "nav.auftraege", shortKey: "nav.short.auftraege" },
+    { id: "rechnungen", href: "rechnungen.html", labelKey: "nav.rechnungen", shortKey: "nav.short.rechnungen" },
+    { id: "benutzer", href: "benutzer.html", labelKey: "nav.benutzer", shortKey: "nav.short.benutzer" }
   ];
+
+  function getCollapsed() {
+    return localStorage.getItem(COLLAPSE_KEY) === "1";
+  }
+
+  function setCollapsed(val) {
+    localStorage.setItem(COLLAPSE_KEY, val ? "1" : "0");
+  }
 
   function getAuth() {
     try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch (e) { return null; }
@@ -39,13 +49,22 @@
   function buildSidebar() {
     var activePage = document.body.getAttribute("data-page");
     var auth = getAuth();
+    var collapsed = getCollapsed();
 
-    var html = '<nav class="sidebar" id="erp-sidebar" aria-label="Hauptnavigation">';
+    var html = '<nav class="sidebar' + (collapsed ? ' collapsed' : '') + '" id="erp-sidebar" aria-label="Hauptnavigation">';
+
+    html += '<div class="sidebar-top">';
     html += '<div class="sidebar-brand">Mini-ERP</div>';
+    html += '<button class="ctl-btn icon-only sidebar-collapse-btn" id="erp-sidebar-toggle"></button>';
+    html += '</div>';
+
     html += '<div class="nav">';
     NAV.forEach(function (item) {
       var active = item.id === activePage ? " navlink-active" : "";
-      html += '<a class="navlink' + active + '" href="' + item.href + '" data-i18n="' + item.labelKey + '"></a>';
+      html += '<a class="navlink' + active + '" href="' + item.href + '" data-i18n-title="' + item.labelKey + '">' +
+        '<span class="navlink-short" data-i18n="' + item.shortKey + '"></span>' +
+        '<span class="navlink-label" data-i18n="' + item.labelKey + '"></span>' +
+        '</a>';
     });
     html += '</div>';
 
@@ -54,12 +73,47 @@
       html += '<div class="sidebar-session">' + escapeHtml(auth.company) +
         (auth.email ? ' · ' + escapeHtml(auth.email) : '') + '</div>';
     }
-    html += '<button class="navlink" id="erp-settings-btn" data-i18n="topbar.settings"></button>';
-    html += '<button class="navlink" id="erp-logout-btn" data-i18n="topbar.logout"></button>';
+    html += '<button class="navlink" id="erp-settings-btn" data-i18n-title="topbar.settings">' +
+      '<span class="navlink-short">⚙</span><span class="navlink-label" data-i18n="topbar.settings"></span></button>';
+    html += '<button class="navlink" id="erp-logout-btn" data-i18n-title="topbar.logout">' +
+      '<span class="navlink-short">⏻</span><span class="navlink-label" data-i18n="topbar.logout"></span></button>';
     html += '</div>';
 
     html += '</nav>';
     return html;
+  }
+
+  function updateCollapseToggleLabel(btn) {
+    var sidebar = document.getElementById("erp-sidebar");
+    var collapsed = sidebar ? sidebar.classList.contains("collapsed") : false;
+    btn.textContent = collapsed ? "»" : "«";
+    var label = window.ErpI18n.t(collapsed ? "nav.expand" : "nav.collapse");
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+  }
+
+  function wireSidebarEvents() {
+    var logoutBtn = document.getElementById("erp-logout-btn");
+    if (logoutBtn) logoutBtn.addEventListener("click", logout);
+
+    var settingsBtn = document.getElementById("erp-settings-btn");
+    var overlay = document.getElementById("erp-settings-overlay");
+    if (settingsBtn && overlay) {
+      settingsBtn.addEventListener("click", function () { overlay.classList.add("open"); });
+    }
+
+    var collapseBtn = document.getElementById("erp-sidebar-toggle");
+    if (collapseBtn) {
+      updateCollapseToggleLabel(collapseBtn);
+      collapseBtn.addEventListener("click", function () {
+        var sidebar = document.getElementById("erp-sidebar");
+        var nowCollapsed = !sidebar.classList.contains("collapsed");
+        sidebar.classList.toggle("collapsed", nowCollapsed);
+        setCollapsed(nowCollapsed);
+        updateCollapseToggleLabel(collapseBtn);
+        document.dispatchEvent(new CustomEvent("erp:sidebar-toggled", { detail: { collapsed: nowCollapsed } }));
+      });
+    }
   }
 
   function escapeHtml(s) {
@@ -110,15 +164,8 @@
   }
 
   function wireEvents() {
-    var logoutBtn = document.getElementById("erp-logout-btn");
-    if (logoutBtn) logoutBtn.addEventListener("click", logout);
-
-    var settingsBtn = document.getElementById("erp-settings-btn");
     var overlay = document.getElementById("erp-settings-overlay");
     var closeBtn = document.getElementById("erp-settings-close");
-    if (settingsBtn && overlay) {
-      settingsBtn.addEventListener("click", function () { overlay.classList.add("open"); });
-    }
     if (closeBtn && overlay) {
       closeBtn.addEventListener("click", function () { overlay.classList.remove("open"); });
       overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.classList.remove("open"); });
@@ -184,10 +231,16 @@
       buildSettingsPanel();
 
     window.ErpI18n.applyTranslations();
+    wireSidebarEvents();
     wireEvents();
   }
 
   document.addEventListener("DOMContentLoaded", mount);
+
+  document.addEventListener("erp:lang-changed", function () {
+    var btn = document.getElementById("erp-sidebar-toggle");
+    if (btn) updateCollapseToggleLabel(btn);
+  });
 
   window.ErpShell = { logout: logout, getAuth: getAuth };
 })();

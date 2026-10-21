@@ -4,6 +4,7 @@ window.I18N_DE = {
   "nav.dashboard": "Dashboard",
   "nav.kunden": "Kunden",
   "nav.produkte": "Produkte & Lager",
+  "nav.projekte": "Projekte",
   "nav.auftraege": "Aufträge",
   "nav.rechnungen": "Rechnungen",
   "nav.benutzer": "Benutzer & Rollen",
@@ -11,6 +12,13 @@ window.I18N_DE = {
   "nav.section.verwaltung": "Verwaltung",
   "nav.collapse": "Einklappen",
   "nav.expand": "Ausklappen",
+  "nav.short.dashboard": "D",
+  "nav.short.kunden": "K",
+  "nav.short.produkte": "P",
+  "nav.short.projekte": "J",
+  "nav.short.auftraege": "A",
+  "nav.short.rechnungen": "R",
+  "nav.short.benutzer": "B",
 
   // Topbar / Einstellungen
   "topbar.settings": "Einstellungen",
@@ -58,6 +66,15 @@ window.I18N_DE = {
   "dashboard.kpi.lagerwarnungen": "Lagerwarnungen",
   "dashboard.activity.title": "Letzte Aktivität",
   "dashboard.activity.empty": "Noch keine Aktivität.",
+  "dashboard.customize": "Ansicht anpassen",
+  "dashboard.revenue.title": "Umsatz-Verlauf",
+  "dashboard.orderStatus.title": "Auftragsstatus",
+  "dashboard.invoiceStatus.title": "Rechnungsstatus",
+  "dashboard.widget.kpis": "Kennzahlen",
+  "dashboard.widget.revenue": "Umsatz-Verlauf",
+  "dashboard.widget.orderStatus": "Auftragsstatus",
+  "dashboard.widget.invoiceStatus": "Rechnungsstatus",
+  "dashboard.widget.activity": "Letzte Aktivität",
 
   // Kunden
   "kunden.title": "Kunden",

@@ -19,7 +19,14 @@
     </div>
   </div>
 
-  <div class="kpi-row">
+  <div class="toolbar" style="justify-content:flex-end">
+    <div class="widget-picker">
+      <button class="ctl-btn" id="widget-picker-btn" data-i18n="dashboard.customize"></button>
+      <div class="widget-picker-menu" id="widget-picker-menu"></div>
+    </div>
+  </div>
+
+  <div class="kpi-row" data-widget="kpis">
     <div class="kpi">
       <div class="kpi-label" data-i18n="dashboard.kpi.offeneAuftraege"></div>
       <div class="kpi-value num">14</div>
@@ -42,7 +49,29 @@
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel" data-widget="revenue">
+    <div class="panel-header"><h2 data-i18n="dashboard.revenue.title"></h2></div>
+    <div class="panel-body">
+      <div id="chart-revenue"></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:24px;flex-wrap:wrap">
+    <div class="panel" data-widget="orderStatus" style="flex:1 1 320px;max-width:460px">
+      <div class="panel-header"><h2 data-i18n="dashboard.orderStatus.title"></h2></div>
+      <div class="panel-body">
+        <div id="chart-order-status"></div>
+      </div>
+    </div>
+    <div class="panel" data-widget="invoiceStatus" style="flex:1 1 320px;max-width:460px">
+      <div class="panel-header"><h2 data-i18n="dashboard.invoiceStatus.title"></h2></div>
+      <div class="panel-body">
+        <div id="chart-invoice-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" data-widget="activity">
     <div class="panel-header"><h2 data-i18n="dashboard.activity.title"></h2></div>
     <div class="panel-body flush">
       <table class="ledger">
@@ -91,21 +120,128 @@
 <script src="js/theme.js"></script>
 <script src="js/currency.js"></script>
 <script src="js/api.js"></script>
+<script src="js/testdata.js"></script>
+<script src="js/charts.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
 (function () {
+  var WIDGETS = ["kpis", "revenue", "orderStatus", "invoiceStatus", "activity"];
+  var WIDGET_KEY = "erp.dashboard.widgets";
+
+  function getWidgetPrefs() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(WIDGET_KEY) || "null");
+      if (stored) return stored;
+    } catch (e) {}
+    var defaults = {};
+    WIDGETS.forEach(function (w) { defaults[w] = true; });
+    return defaults;
+  }
+
+  function setWidgetPrefs(prefs) {
+    localStorage.setItem(WIDGET_KEY, JSON.stringify(prefs));
+  }
+
+  function applyWidgetVisibility() {
+    var prefs = getWidgetPrefs();
+    WIDGETS.forEach(function (w) {
+      document.querySelectorAll('[data-widget="' + w + '"]').forEach(function (el) {
+        el.style.display = prefs[w] === false ? "none" : "";
+      });
+    });
+  }
+
+  function buildWidgetPickerMenu() {
+    var prefs = getWidgetPrefs();
+    var menu = document.getElementById("widget-picker-menu");
+    menu.innerHTML = WIDGETS.map(function (w) {
+      var checked = prefs[w] !== false ? "checked" : "";
+      return '<label class="widget-picker-item"><input type="checkbox" data-widget-toggle="' + w + '" ' + checked + '> <span data-i18n="dashboard.widget.' + w + '"></span></label>';
+    }).join("");
+    window.ErpI18n.applyTranslations(menu);
+    menu.querySelectorAll("[data-widget-toggle]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var p = getWidgetPrefs();
+        p[cb.getAttribute("data-widget-toggle")] = cb.checked;
+        setWidgetPrefs(p);
+        applyWidgetVisibility();
+      });
+    });
+  }
+
+  function renderCharts() {
+    var data = window.ERP_TESTDATA;
+
+    window.ErpCharts.renderBarChart(document.getElementById("chart-revenue"), {
+      labels: data.revenueHistory.map(function (r) { return r.monat; }),
+      values: data.revenueHistory.map(function (r) { return r.betragEur; }),
+      formatTitle: function (v) { return window.ErpCurrency.format(v); }
+    });
+
+    var orderCounts = { offen: 0, versand: 0, abgeschlossen: 0 };
+    data.orders.forEach(function (o) { orderCounts[o.status] = (orderCounts[o.status] || 0) + 1; });
+    window.ErpCharts.renderDonutChart(document.getElementById("chart-order-status"), {
+      segments: [
+        { label: window.ErpI18n.t("auftraege.status.offen"), value: orderCounts.offen, color: "var(--ink-faint)" },
+        { label: window.ErpI18n.t("auftraege.status.versand"), value: orderCounts.versand, color: "var(--accent)" },
+        { label: window.ErpI18n.t("auftraege.status.abgeschlossen"), value: orderCounts.abgeschlossen, color: "var(--success)" }
+      ]
+    });
+
+    var invoiceCounts = { offen: 0, bezahlt: 0, ueberfaellig: 0 };
+    data.invoices.forEach(function (r) { invoiceCounts[r.status] = (invoiceCounts[r.status] || 0) + 1; });
+    window.ErpCharts.renderDonutChart(document.getElementById("chart-invoice-status"), {
+      segments: [
+        { label: window.ErpI18n.t("rechnungen.status.offen"), value: invoiceCounts.offen, color: "var(--ink-faint)" },
+        { label: window.ErpI18n.t("rechnungen.status.bezahlt"), value: invoiceCounts.bezahlt, color: "var(--success)" },
+        { label: window.ErpI18n.t("rechnungen.status.ueberfaellig"), value: invoiceCounts.ueberfaellig, color: "var(--danger)" }
+      ]
+    });
+  }
+
   function showBannerIfTutorial() {
     var auth = window.ErpShell ? window.ErpShell.getAuth() : null;
     var banner = document.getElementById("tutorial-banner");
     if (banner && auth && auth.tutorial) banner.style.display = "";
   }
+
   document.addEventListener("DOMContentLoaded", function () {
     showBannerIfTutorial();
+
     var dismiss = document.getElementById("tutorial-banner-dismiss");
     if (dismiss) dismiss.addEventListener("click", function () {
       document.getElementById("tutorial-banner").style.display = "none";
     });
+
+    applyWidgetVisibility();
+    buildWidgetPickerMenu();
+    renderCharts();
+
+    var pickerBtn = document.getElementById("widget-picker-btn");
+    var pickerMenu = document.getElementById("widget-picker-menu");
+    pickerBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      pickerMenu.classList.toggle("open");
+    });
+    document.addEventListener("click", function (e) {
+      if (!pickerMenu.contains(e.target) && e.target !== pickerBtn) pickerMenu.classList.remove("open");
+    });
+  });
+
+  document.addEventListener("erp:lang-changed", renderCharts);
+  document.addEventListener("erp:currency-changed", renderCharts);
+
+  // Breite des Balkendiagramms hängt vom Container ab (siehe charts.js) —
+  // nach Sidebar-Ein-/Ausklappen und bei Fenstergröße neu zeichnen.
+  document.addEventListener("erp:sidebar-toggled", function () {
+    setTimeout(renderCharts, 170); // nach dem CSS-Transition der Sidebar-Breite
+  });
+
+  var resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(renderCharts, 150);
   });
 })();
 </script>

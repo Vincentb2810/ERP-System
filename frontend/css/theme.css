@@ -140,26 +140,49 @@ a:hover { text-decoration: underline; }
 
 .sidebar {
   width: var(--sidebar-w);
-  flex: 0 0 var(--sidebar-w);
+  flex: 0 0 auto;
   background: var(--bg-sidebar);
   border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
   padding: var(--space-5) var(--space-3) var(--space-4);
+  overflow: hidden;
+  transition: width .15s ease, padding .15s ease;
 }
+
+.sidebar.collapsed {
+  width: var(--sidebar-w-collapsed);
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.sidebar.collapsed .sidebar-top { justify-content: center; padding: 0; }
 
 .sidebar-brand {
   font-weight: 700;
   font-size: 16px;
   color: var(--ink);
-  padding: 0 var(--space-3);
-  margin-bottom: var(--space-5);
+  white-space: nowrap;
+  overflow: hidden;
 }
+.sidebar.collapsed .sidebar-brand { display: none; }
+
+.sidebar-collapse-btn { flex: none; }
 
 .nav { display: flex; flex-direction: column; }
 
 .navlink {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   text-align: left;
   background: none;
@@ -176,6 +199,23 @@ a:hover { text-decoration: underline; }
 .navlink:hover { background: var(--bg); color: var(--ink); text-decoration: none; }
 .navlink-active { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 
+.navlink-short {
+  display: none;
+  flex: none;
+  width: 20px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+}
+.navlink-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar.collapsed .navlink-short { display: inline-block; }
+.sidebar.collapsed .navlink-label { display: none; }
+.sidebar.collapsed .navlink { justify-content: center; padding: var(--space-2) 4px; }
+
 .sidebar-utility {
   margin-top: var(--space-5);
   padding-top: var(--space-4);
@@ -189,6 +229,7 @@ a:hover { text-decoration: underline; }
   margin-bottom: var(--space-2);
   overflow-wrap: anywhere;
 }
+.sidebar.collapsed .sidebar-session { display: none; }
 
 .main-col {
   flex: 1;
@@ -215,7 +256,8 @@ a:hover { text-decoration: underline; }
 
 .page-content, .content {
   padding: var(--space-6);
-  max-width: 1180px;
+  max-width: none;
+  width: 100%;
 }
 
 .content h1 { margin-bottom: 4px; }
@@ -228,6 +270,33 @@ a:hover { text-decoration: underline; }
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
+
+/* Dashboard: "Ansicht anpassen" Dropdown */
+.widget-picker { position: relative; }
+.widget-picker-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  z-index: 20;
+  display: none;
+  min-width: 230px;
+}
+.widget-picker-menu.open { display: block; }
+.widget-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.widget-picker-item input { margin: 0; }
 
 /* ============================================================
    Panels (ledger sheets, not SaaS cards)
