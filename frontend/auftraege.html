@@ -1,106 +1,74 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<script>
-  if (!localStorage.getItem('erpSession')) {
-    window.location.href = 'login.html';
-  }
-</script>
-<title>Aufträge – Mini-ERP</title>
-<link rel="stylesheet" href="css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aufträge · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
 </head>
-<body>
-<div class="shell">
-  <nav class="sidebar" aria-label="Hauptnavigation">
-    <div class="brand">Mini-ERP</div>
-    <a class="navlink" href="index.html">Dashboard</a>
-    <a class="navlink" href="kunden.html">Kunden</a>
-    <a class="navlink" href="produkte.html">Produkte &amp; Lager</a>
-    <a class="navlink navlink-active" href="auftraege.html">Aufträge</a>
-    <a class="navlink" href="rechnungen.html">Rechnungen</a>
-    <a class="navlink" href="benutzer.html">Benutzer &amp; Rollen</a>
-    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E5E7EB;">
-      <div id="session-info" style="padding:0 12px;font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
-      <button type="button" class="navlink" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font:inherit;" onclick="logout()">Abmelden</button>
+<body data-page="auftraege" data-title-key="auftraege.title" data-sub-key="auftraege.subtitle">
+
+<div id="erp-shell-mount">
+  <div class="panel">
+    <div class="panel-header" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-i18n="auftraege.new"></button>
     </div>
-  </nav>
-  <main class="content">
-    <h1>Aufträge</h1>
-    <p class="subtitle">Auftrag auswählen, um die Positionen zu sehen</p>
-    <div class="order-layout">
-      <div class="order-list panel" id="order-list"></div>
-      <div class="order-detail panel" style="padding:20px">
-        <div style="font-weight:700;font-size:16px;margin-bottom:4px" id="detail-id"></div>
-        <div style="color:#6B7280;font-size:13px;margin-bottom:16px" id="detail-meta"></div>
-        <div id="detail-positions"></div>
-        <div class="detail-row" style="border-bottom:none;font-weight:700;padding-top:14px">
-          <span>Gesamtbetrag</span>
-          <span id="detail-total"></span>
-        </div>
-      </div>
+    <div class="panel-body flush">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th data-i18n="auftraege.col.nummer"></th>
+            <th data-i18n="auftraege.col.kunde"></th>
+            <th data-i18n="auftraege.col.datum"></th>
+            <th class="num" data-i18n="auftraege.col.betrag"></th>
+            <th data-i18n="auftraege.col.status"></th>
+          </tr>
+        </thead>
+        <tbody id="auftraege-tbody"></tbody>
+      </table>
     </div>
-  </main>
+  </div>
 </div>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/api.js"></script>
+<script src="js/testdata.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
-  showSession();
-
-  var orders = [
-    {id:'SO-1042', customer:'Testkunde 1', date:'21.10.2026', status:'Versendet', statusClass:'badge-blue', total:1240.00, enteredBy:'Testuser 1', positions:[
-      {product:'Testprodukt 1', qty:20, unitPrice:12.90},
-      {product:'Testprodukt 5', qty:40, unitPrice:3.50}
-    ]},
-    {id:'SO-1041', customer:'Testkunde 2', date:'20.10.2026', status:'Kommissioniert', statusClass:'badge-amber', total:3890.00, enteredBy:'Testuser 2', positions:[
-      {product:'Testprodukt 2', qty:10, unitPrice:349.00},
-      {product:'Testprodukt 3', qty:13, unitPrice:29.90}
-    ]},
-    {id:'SO-1040', customer:'Testkunde 3', date:'20.10.2026', status:'Bestätigt', statusClass:'badge-amber', total:540.00, enteredBy:'Testuser 1', positions:[
-      {product:'Testprodukt 4', qty:22, unitPrice:24.50}
-    ]},
-    {id:'SO-1039', customer:'Testkunde 4', date:'19.10.2026', status:'Neu', statusClass:'badge-gray', total:2100.00, enteredBy:'Testuser 2', positions:[
-      {product:'Testprodukt 6', qty:105, unitPrice:19.90}
-    ]},
-    {id:'SO-1038', customer:'Testkunde 1', date:'18.10.2026', status:'Abgeschlossen', statusClass:'badge-green', total:980.00, enteredBy:'Testuser 1', positions:[
-      {product:'Testprodukt 1', qty:76, unitPrice:12.90}
-    ]}
-  ];
-
-  var selectedId = orders[0].id;
-
-  function render() {
-    var list = document.getElementById('order-list');
-    list.innerHTML = orders.map(function (o) {
-      var sel = o.id === selectedId ? ' order-row-selected' : '';
-      return '<button type="button" class="order-row' + sel + '" data-id="' + o.id + '">' +
-        '<div>' +
-          '<div class="order-id">' + o.id + '</div>' +
-          '<div class="order-meta">' + o.customer + ' · ' + o.date + '</div>' +
-        '</div>' +
-        '<div style="text-align:right">' +
-          '<span class="badge ' + o.statusClass + '">' + o.status + '</span>' +
-          '<div class="order-meta">' + formatEUR(o.total) + '</div>' +
-        '</div>' +
-      '</button>';
-    }).join('');
-
-    Array.prototype.forEach.call(list.querySelectorAll('button'), function (btn) {
-      btn.addEventListener('click', function () {
-        selectedId = btn.getAttribute('data-id');
-        render();
-      });
-    });
-
-    var selected = orders.filter(function (o) { return o.id === selectedId; })[0];
-    document.getElementById('detail-id').textContent = selected.id;
-    document.getElementById('detail-meta').textContent = selected.customer + ' · erfasst von ' + selected.enteredBy;
-    document.getElementById('detail-positions').innerHTML = selected.positions.map(function (p) {
-      return '<div class="detail-row"><span>' + p.product + ' × ' + p.qty + '</span><span>' + formatEUR(p.qty * p.unitPrice) + '</span></div>';
-    }).join('');
-    document.getElementById('detail-total').textContent = formatEUR(selected.total);
+(function () {
+  var STATUS = {
+    offen: { cls: "neutral", key: "auftraege.status.offen" },
+    versand: { cls: "neutral", key: "auftraege.status.versand" },
+    abgeschlossen: { cls: "success", key: "auftraege.status.abgeschlossen" }
+  };
+  function customerName(id) {
+    var c = window.ERP_TESTDATA.customers.find(function (x) { return x.id === id; });
+    return c ? c.name : id;
   }
-
-  render();
+  function render() {
+    var tbody = document.getElementById("auftraege-tbody");
+    tbody.innerHTML = window.ERP_TESTDATA.orders.map(function (o) {
+      var s = STATUS[o.status];
+      return '<tr onclick="location.href=\'kunde-detail.html?id=' + o.kundeId + '\'" style="cursor:pointer">' +
+        '<td class="num">' + o.nummer + '</td>' +
+        '<td>' + customerName(o.kundeId) + '</td>' +
+        '<td class="num">' + o.datum + '</td>' +
+        '<td class="num currency" data-eur="' + o.betragEur + '">—</td>' +
+        '<td><span class="badge ' + s.cls + '" data-i18n="' + s.key + '"></span></td>' +
+        '</tr>';
+    }).join("");
+    window.ErpI18n.applyTranslations(tbody);
+    window.ErpApp.refreshCurrencyDisplays(tbody);
+  }
+  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("erp:lang-changed", render);
+  document.addEventListener("erp:currency-changed", render);
+})();
 </script>
 </body>
 </html>

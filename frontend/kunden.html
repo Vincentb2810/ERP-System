@@ -1,89 +1,82 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<script>
-  if (!localStorage.getItem('erpSession')) {
-    window.location.href = 'login.html';
-  }
-</script>
-<title>Kunden – Mini-ERP</title>
-<link rel="stylesheet" href="css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kunden · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
 </head>
-<body>
-<div class="shell">
-  <nav class="sidebar" aria-label="Hauptnavigation">
-    <div class="brand">Mini-ERP</div>
-    <a class="navlink" href="index.html">Dashboard</a>
-    <a class="navlink navlink-active" href="kunden.html">Kunden</a>
-    <a class="navlink" href="produkte.html">Produkte &amp; Lager</a>
-    <a class="navlink" href="auftraege.html">Aufträge</a>
-    <a class="navlink" href="rechnungen.html">Rechnungen</a>
-    <a class="navlink" href="benutzer.html">Benutzer &amp; Rollen</a>
-    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E5E7EB;">
-      <div id="session-info" style="padding:0 12px;font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
-      <button type="button" class="navlink" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font:inherit;" onclick="logout()">Abmelden</button>
+<body data-page="kunden" data-title-key="kunden.title" data-sub-key="kunden.subtitle">
+
+<div id="erp-shell-mount">
+  <div class="panel">
+    <div class="panel-header">
+      <input type="text" id="kunden-search" data-i18n-placeholder="kunden.search"
+             style="max-width:260px;padding:8px 10px;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:13px">
+      <button class="btn btn-ghost" data-i18n="kunden.new"></button>
     </div>
-  </nav>
-  <main class="content">
-    <h1>Kunden</h1>
-    <p class="subtitle">Stammdaten aller Kunden</p>
-    <div class="toolbar">
-      <div>
-        <label class="visually-hidden" for="customer-search">Kunden durchsuchen</label>
-        <input id="customer-search" class="search" type="search" placeholder="Name oder E-Mail suchen…">
-      </div>
-      <span style="font-size:13px;color:#6B7280" id="customer-count"></span>
+    <div class="panel-body flush">
+      <table class="ledger" id="kunden-table">
+        <thead>
+          <tr>
+            <th data-i18n="kunden.col.name"></th>
+            <th data-i18n="kunden.col.ort"></th>
+            <th data-i18n="kunden.col.ansprechpartner"></th>
+            <th class="num" data-i18n="kunden.col.umsatz"></th>
+            <th data-i18n="kunden.col.status"></th>
+          </tr>
+        </thead>
+        <tbody id="kunden-tbody"></tbody>
+      </table>
     </div>
-    <div class="panel">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Kunden-ID</th>
-              <th scope="col">Name</th>
-              <th scope="col">E-Mail</th>
-              <th scope="col">Rechnungsadresse</th>
-            </tr>
-          </thead>
-          <tbody id="customers-body"></tbody>
-        </table>
-      </div>
-    </div>
-  </main>
+  </div>
 </div>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/api.js"></script>
+<script src="js/testdata.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
-  showSession();
-
-  var customers = [
-    {id:'C-1001', name:'Testkunde 1', email:'testkunde1@test.de', billing:'Teststraße 1, 12345 Teststadt'},
-    {id:'C-1002', name:'Testkunde 2', email:'testkunde2@test.de', billing:'Teststraße 2, 12345 Teststadt'},
-    {id:'C-1003', name:'Testkunde 3', email:'testkunde3@test.de', billing:'Teststraße 3, 12345 Teststadt'},
-    {id:'C-1004', name:'Testkunde 4', email:'testkunde4@test.de', billing:'Teststraße 4, 12345 Teststadt'},
-    {id:'C-1005', name:'Testkunde 5', email:'testkunde5@test.de', billing:'Teststraße 5, 12345 Teststadt'}
-  ];
-
-  function render(query) {
-    var q = (query || '').toLowerCase();
-    var filtered = customers.filter(function (c) {
-      return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.email.toLowerCase().indexOf(q) !== -1;
-    });
-    document.getElementById('customers-body').innerHTML = filtered.map(function (c) {
-      return '<tr>' +
-        '<td>' + c.id + '</td>' +
-        '<td>' + c.name + '</td>' +
-        '<td><a href="mailto:' + c.email + '">' + c.email + '</a></td>' +
-        '<td>' + c.billing + '</td>' +
-        '</tr>';
-    }).join('');
-    document.getElementById('customer-count').textContent = filtered.length + ' Kunden';
+(function () {
+  function statusBadge(status) {
+    var cls = status === "aktiv" ? "success" : "neutral";
+    var key = status === "aktiv" ? "kunden.status.aktiv" : "kunden.status.inaktiv";
+    return '<span class="badge ' + cls + '" data-i18n="' + key + '"></span>';
   }
 
-  document.getElementById('customer-search').addEventListener('input', function (e) {
-    render(e.target.value);
+  function render(filter) {
+    var tbody = document.getElementById("kunden-tbody");
+    var q = (filter || "").toLowerCase();
+    var rows = window.ERP_TESTDATA.customers.filter(function (c) {
+      return !q || c.name.toLowerCase().indexOf(q) > -1 || c.ort.toLowerCase().indexOf(q) > -1;
+    });
+    tbody.innerHTML = rows.map(function (c) {
+      return '<tr onclick="location.href=\'kunde-detail.html?id=' + c.id + '\'" style="cursor:pointer">' +
+        '<td>' + c.name + '</td>' +
+        '<td>' + c.ort + '</td>' +
+        '<td>' + c.ansprechpartner + '</td>' +
+        '<td class="num currency" data-eur="' + c.umsatzEur + '">—</td>' +
+        '<td>' + statusBadge(c.status) + '</td>' +
+        '</tr>';
+    }).join("");
+    window.ErpI18n.applyTranslations(tbody);
+    window.ErpApp.refreshCurrencyDisplays(tbody);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    render();
+    document.getElementById("kunden-search").addEventListener("input", function (e) {
+      render(e.target.value);
+    });
   });
-  render('');
+  document.addEventListener("erp:lang-changed", function () { render(document.getElementById("kunden-search").value); });
+  document.addEventListener("erp:currency-changed", function () { render(document.getElementById("kunden-search").value); });
+})();
 </script>
 </body>
 </html>

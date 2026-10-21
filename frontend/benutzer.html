@@ -1,82 +1,57 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<script>
-  if (!localStorage.getItem('erpSession')) {
-    window.location.href = 'login.html';
-  }
-</script>
-<title>Benutzer &amp; Rollen – Mini-ERP</title>
-<link rel="stylesheet" href="css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benutzer & Rollen · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
 </head>
-<body>
-<div class="shell">
-  <nav class="sidebar" aria-label="Hauptnavigation">
-    <div class="brand">Mini-ERP</div>
-    <a class="navlink" href="index.html">Dashboard</a>
-    <a class="navlink" href="kunden.html">Kunden</a>
-    <a class="navlink" href="produkte.html">Produkte &amp; Lager</a>
-    <a class="navlink" href="auftraege.html">Aufträge</a>
-    <a class="navlink" href="rechnungen.html">Rechnungen</a>
-    <a class="navlink navlink-active" href="benutzer.html">Benutzer &amp; Rollen</a>
-    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E5E7EB;">
-      <div id="session-info" style="padding:0 12px;font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
-      <button type="button" class="navlink" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font:inherit;" onclick="logout()">Abmelden</button>
+<body data-page="benutzer" data-title-key="benutzer.title" data-sub-key="benutzer.subtitle">
+
+<div id="erp-shell-mount">
+  <div class="panel">
+    <div class="panel-header" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-i18n="benutzer.new"></button>
     </div>
-  </nav>
-  <main class="content">
-    <h1>Benutzer &amp; Rollen</h1>
-    <p class="subtitle">Wer im System arbeitet und was die jeweilige Rolle darf</p>
-    <div class="panel">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Benutzer-ID</th>
-              <th scope="col">Name</th>
-              <th scope="col">E-Mail</th>
-              <th scope="col">Rolle</th>
-            </tr>
-          </thead>
-          <tbody id="users-body"></tbody>
-        </table>
-      </div>
+    <div class="panel-body flush">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th data-i18n="benutzer.col.name"></th>
+            <th data-i18n="benutzer.col.email"></th>
+            <th data-i18n="benutzer.col.rolle"></th>
+            <th data-i18n="benutzer.col.status"></th>
+          </tr>
+        </thead>
+        <tbody id="benutzer-tbody"></tbody>
+      </table>
     </div>
-    <div class="section-title">Rollen &amp; Berechtigungen</div>
-    <div class="role-grid" id="role-grid"></div>
-  </main>
+  </div>
 </div>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/api.js"></script>
+<script src="js/testdata.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
-  showSession();
-
-  var users = [
-    {id:'U-01', name:'Testuser 1', email:'testuser1@test.de', role:'Admin'},
-    {id:'U-02', name:'Testuser 2', email:'testuser2@test.de', role:'Vertrieb'},
-    {id:'U-03', name:'Testuser 3', email:'testuser3@test.de', role:'Lager'},
-    {id:'U-04', name:'Testuser 4', email:'testuser4@test.de', role:'Buchhaltung'}
-  ];
-  var roles = [
-    {name:'Admin', permissions:['Benutzer verwalten', 'Rollen verwalten', 'Alle Module']},
-    {name:'Vertrieb', permissions:['Kunden verwalten', 'Aufträge erfassen', 'Aufträge einsehen']},
-    {name:'Lager', permissions:['Lagerbestand verwalten', 'Aufträge einsehen']},
-    {name:'Buchhaltung', permissions:['Rechnungen verwalten', 'Zahlungen erfassen', 'Aufträge einsehen']}
-  ];
-
-  document.getElementById('users-body').innerHTML = users.map(function (u) {
-    return '<tr>' +
-      '<td>' + u.id + '</td>' +
-      '<td>' + u.name + '</td>' +
-      '<td><a href="mailto:' + u.email + '">' + u.email + '</a></td>' +
-      '<td><span class="badge badge-gray">' + u.role + '</span></td>' +
-      '</tr>';
-  }).join('');
-
-  document.getElementById('role-grid').innerHTML = roles.map(function (r) {
-    var chips = r.permissions.map(function (p) { return '<span class="chip">' + p + '</span>'; }).join('');
-    return '<div class="role-card"><div class="role-name">' + r.name + '</div><div>' + chips + '</div></div>';
-  }).join('');
+(function () {
+  function render() {
+    var tbody = document.getElementById("benutzer-tbody");
+    tbody.innerHTML = window.ERP_TESTDATA.users.map(function (u) {
+      var badge = '<span class="badge ' + (u.status === "aktiv" ? "success" : "neutral") + '" data-i18n="' +
+        (u.status === "aktiv" ? "kunden.status.aktiv" : "kunden.status.inaktiv") + '"></span>';
+      return '<tr><td>' + u.name + '</td><td>' + u.email + '</td><td>' + u.rolle + '</td><td>' + badge + '</td></tr>';
+    }).join("");
+    window.ErpI18n.applyTranslations(tbody);
+  }
+  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("erp:lang-changed", render);
+})();
 </script>
 </body>
 </html>

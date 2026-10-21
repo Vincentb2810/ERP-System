@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body data-page="error">
+
+<!--
+  Statische 404-Seite für den Fall, dass ein Server (z.B. später beim
+  Hosting) bei einer unbekannten Adresse automatisch eine 404.html sucht.
+  Für den Verbindungsfehler-Fall (Backend down) siehe error.html, das wird
+  von js/api.js gezielt angesteuert.
+-->
+
+<div class="error-shell">
+  <div class="error-card">
+    <div class="error-code" id="error-code">ERR · 404</div>
+    <div class="error-stamp" data-i18n="error.stamp404"></div>
+
+    <h1 data-i18n="error.404.title"></h1>
+    <p style="margin-top:8px" data-i18n="error.404.body"></p>
+
+    <div class="error-actions">
+      <a class="btn btn-primary" href="index.html" data-i18n="error.back"></a>
+    </div>
+  </div>
+</div>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script>
+document.getElementById("error-code").textContent = "ERR · 404 · " + location.pathname;
+window.ErpI18n.applyTranslations();
+</script>
+</body>
+</html>

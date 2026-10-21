@@ -1,18 +1,26 @@
-function formatEUR(n) {
-  var parts = n.toFixed(2).split('.');
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return parts.join(',') + ' €';
-}
+// Seitenübergreifende Kleinigkeiten, die nach dem Shell-Mount laufen.
+(function () {
+  "use strict";
 
-function logout() {
-  localStorage.removeItem('erpSession');
-  window.location.href = 'login.html';
-}
-
-function showSession() {
-  var session = JSON.parse(localStorage.getItem('erpSession') || 'null');
-  var el = document.getElementById('session-info');
-  if (session && el) {
-    el.textContent = 'Angemeldet als ' + session.firma;
+  function refreshCurrencyDisplays(root) {
+    var scope = root || document;
+    scope.querySelectorAll(".currency[data-eur]").forEach(function (el) {
+      var eur = parseFloat(el.getAttribute("data-eur"));
+      if (!isNaN(eur) && window.ErpCurrency) {
+        el.textContent = window.ErpCurrency.format(eur);
+      }
+    });
   }
-}
+
+  window.ErpApp = {
+    refreshCurrencyDisplays: refreshCurrencyDisplays
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    refreshCurrencyDisplays();
+  });
+
+  document.addEventListener("erp:lang-changed", function () {
+    refreshCurrencyDisplays(); // Zahlenformat hängt an der Sprache (de-DE vs en-GB)
+  });
+})();

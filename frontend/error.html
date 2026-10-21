@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nicht erreichbar · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body data-page="error">
+
+<div class="error-shell">
+  <div class="error-card">
+    <div class="error-code" id="error-code">ERR · —</div>
+    <div class="error-stamp" id="error-stamp">—</div>
+
+    <h1 id="error-title" data-i18n="error.connection.title"></h1>
+    <p id="error-body" data-i18n="error.connection.body" style="margin-top:8px"></p>
+
+    <div class="error-actions">
+      <button class="btn btn-primary" id="error-retry" data-i18n="error.retry"></button>
+      <a class="btn btn-ghost" href="index.html" data-i18n="error.back"></a>
+    </div>
+
+    <details class="mt-5" id="error-details-wrap">
+      <summary class="text-faint" data-i18n="error.details" style="cursor:pointer;font-size:13px"></summary>
+      <pre class="num text-faint" id="error-details" style="white-space:pre-wrap;font-size:12px;margin-top:8px"></pre>
+    </details>
+  </div>
+</div>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var reason = params.get("reason") || "connection";
+  var from = params.get("from") || "index.html";
+
+  var isNotFound = reason === "404";
+
+  document.getElementById("error-code").textContent =
+    (isNotFound ? "ERR · 404" : "ERR · CONNECTION") + " · " + new Date().toISOString();
+
+  document.getElementById("error-stamp").setAttribute(
+    "data-i18n", isNotFound ? "error.stamp404" : "error.stamp"
+  );
+  document.getElementById("error-title").setAttribute(
+    "data-i18n", isNotFound ? "error.404.title" : "error.connection.title"
+  );
+  document.getElementById("error-body").setAttribute(
+    "data-i18n", isNotFound ? "error.404.body" : "error.connection.body"
+  );
+
+  document.getElementById("error-details").textContent =
+    "reason=" + reason + "\nherkunft=" + from + "\nerwartetes backend=" + (window.ERP_API_BASE || "http://localhost:8080/api");
+
+  document.getElementById("error-retry").addEventListener("click", function () {
+    location.href = from;
+  });
+
+  window.ErpI18n.applyTranslations();
+})();
+</script>
+</body>
+</html>

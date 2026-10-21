@@ -1,76 +1,74 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<script>
-  if (!localStorage.getItem('erpSession')) {
-    window.location.href = 'login.html';
-  }
-</script>
-<title>Rechnungen – Mini-ERP</title>
-<link rel="stylesheet" href="css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rechnungen · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
 </head>
-<body>
-<div class="shell">
-  <nav class="sidebar" aria-label="Hauptnavigation">
-    <div class="brand">Mini-ERP</div>
-    <a class="navlink" href="index.html">Dashboard</a>
-    <a class="navlink" href="kunden.html">Kunden</a>
-    <a class="navlink" href="produkte.html">Produkte &amp; Lager</a>
-    <a class="navlink" href="auftraege.html">Aufträge</a>
-    <a class="navlink navlink-active" href="rechnungen.html">Rechnungen</a>
-    <a class="navlink" href="benutzer.html">Benutzer &amp; Rollen</a>
-    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E5E7EB;">
-      <div id="session-info" style="padding:0 12px;font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
-      <button type="button" class="navlink" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font:inherit;" onclick="logout()">Abmelden</button>
+<body data-page="rechnungen" data-title-key="rechnungen.title" data-sub-key="rechnungen.subtitle">
+
+<div id="erp-shell-mount">
+  <div class="panel">
+    <div class="panel-header" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-i18n="rechnungen.new"></button>
     </div>
-  </nav>
-  <main class="content">
-    <h1>Rechnungen</h1>
-    <p class="subtitle">Rechnungen mit Zahlungsstatus</p>
-    <div class="panel">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Rechnungsnr.</th>
-              <th scope="col">Auftrag</th>
-              <th scope="col">Rechnungsdatum</th>
-              <th scope="col">Fällig am</th>
-              <th scope="col">Betrag</th>
-              <th scope="col">Bezahlt</th>
-              <th scope="col">Status</th>
-            </tr>
-          </thead>
-          <tbody id="invoices-body"></tbody>
-        </table>
-      </div>
+    <div class="panel-body flush">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th data-i18n="rechnungen.col.nummer"></th>
+            <th data-i18n="rechnungen.col.kunde"></th>
+            <th data-i18n="rechnungen.col.faellig"></th>
+            <th class="num" data-i18n="rechnungen.col.betrag"></th>
+            <th data-i18n="rechnungen.col.status"></th>
+          </tr>
+        </thead>
+        <tbody id="rechnungen-tbody"></tbody>
+      </table>
     </div>
-  </main>
+  </div>
 </div>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/api.js"></script>
+<script src="js/testdata.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
-  showSession();
-
-  var invoices = [
-    {number:'INV-2031', order:'SO-1038', date:'18.10.2026', due:'01.11.2026', amount:980.00, paid:980.00, status:'Bezahlt', statusClass:'badge-green'},
-    {number:'INV-2030', order:'SO-1035', date:'10.10.2026', due:'15.10.2026', amount:1450.00, paid:0, status:'Überfällig', statusClass:'badge-red'},
-    {number:'INV-2029', order:'SO-1033', date:'05.10.2026', due:'19.10.2026', amount:610.00, paid:610.00, status:'Bezahlt', statusClass:'badge-green'},
-    {number:'INV-2028', order:'SO-1031', date:'28.09.2026', due:'12.10.2026', amount:2375.00, paid:1000.00, status:'Teilweise bezahlt', statusClass:'badge-blue'},
-    {number:'INV-2027', order:'SO-1029', date:'20.09.2026', due:'04.10.2026', amount:845.00, paid:0, status:'Überfällig', statusClass:'badge-red'}
-  ];
-
-  document.getElementById('invoices-body').innerHTML = invoices.map(function (i) {
-    return '<tr>' +
-      '<td>' + i.number + '</td>' +
-      '<td>' + i.order + '</td>' +
-      '<td>' + i.date + '</td>' +
-      '<td>' + i.due + '</td>' +
-      '<td>' + formatEUR(i.amount) + '</td>' +
-      '<td>' + formatEUR(i.paid) + '</td>' +
-      '<td><span class="badge ' + i.statusClass + '">' + i.status + '</span></td>' +
-      '</tr>';
-  }).join('');
+(function () {
+  var STATUS = {
+    offen: { cls: "neutral", key: "rechnungen.status.offen" },
+    bezahlt: { cls: "success", key: "rechnungen.status.bezahlt" },
+    ueberfaellig: { cls: "danger", key: "rechnungen.status.ueberfaellig" }
+  };
+  function customerName(id) {
+    var c = window.ERP_TESTDATA.customers.find(function (x) { return x.id === id; });
+    return c ? c.name : id;
+  }
+  function render() {
+    var tbody = document.getElementById("rechnungen-tbody");
+    tbody.innerHTML = window.ERP_TESTDATA.invoices.map(function (r) {
+      var s = STATUS[r.status];
+      return '<tr onclick="location.href=\'kunde-detail.html?id=' + r.kundeId + '\'" style="cursor:pointer">' +
+        '<td class="num">' + r.nummer + '</td>' +
+        '<td>' + customerName(r.kundeId) + '</td>' +
+        '<td class="num">' + r.faelligAm + '</td>' +
+        '<td class="num currency" data-eur="' + r.betragEur + '">—</td>' +
+        '<td><span class="badge ' + s.cls + '" data-i18n="' + s.key + '"></span></td>' +
+        '</tr>';
+    }).join("");
+    window.ErpI18n.applyTranslations(tbody);
+    window.ErpApp.refreshCurrencyDisplays(tbody);
+  }
+  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("erp:lang-changed", render);
+  document.addEventListener("erp:currency-changed", render);
+})();
 </script>
 </body>
 </html>

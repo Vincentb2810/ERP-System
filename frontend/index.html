@@ -1,97 +1,113 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<script>
-  if (!localStorage.getItem('erpSession')) {
-    window.location.href = 'login.html';
-  }
-</script>
-<title>Dashboard – Mini-ERP</title>
-<link rel="stylesheet" href="css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
 </head>
-<body>
-<div class="shell">
-  <nav class="sidebar" aria-label="Hauptnavigation">
-    <div class="brand">Mini-ERP</div>
-    <a class="navlink navlink-active" href="index.html">Dashboard</a>
-    <a class="navlink" href="kunden.html">Kunden</a>
-    <a class="navlink" href="produkte.html">Produkte &amp; Lager</a>
-    <a class="navlink" href="auftraege.html">Aufträge</a>
-    <a class="navlink" href="rechnungen.html">Rechnungen</a>
-    <a class="navlink" href="benutzer.html">Benutzer &amp; Rollen</a>
-    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E5E7EB;">
-      <div id="session-info" style="padding:0 12px;font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
-      <button type="button" class="navlink" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font:inherit;" onclick="logout()">Abmelden</button>
+<body data-page="dashboard" data-title-key="dashboard.title" data-sub-key="dashboard.subtitle">
+
+<div id="erp-shell-mount">
+  <div class="panel" id="tutorial-banner" style="display:none;border-color:var(--accent)">
+    <div class="panel-body" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div>
+        <h3 data-i18n="tutorial.placeholder.title" style="margin-bottom:4px"></h3>
+        <p style="margin:0" data-i18n="tutorial.placeholder.body"></p>
+      </div>
+      <button class="btn btn-ghost" id="tutorial-banner-dismiss" data-i18n="tutorial.placeholder.dismiss" style="flex:none"></button>
     </div>
-  </nav>
-  <main class="content">
-    <h1>Dashboard</h1>
-    <p class="subtitle">Überblick über Aufträge, Lager und offene Rechnungen</p>
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Offene Aufträge</div>
-        <div class="kpi-value">7</div>
-        <div class="kpi-sub">davon 2 heute eingegangen</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Offene Rechnungen</div>
-        <div class="kpi-value">4</div>
-        <div class="kpi-sub" id="kpi-invoices-sum"></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Lagerwarnungen</div>
-        <div class="kpi-value">2</div>
-        <div class="kpi-sub">Artikel unter Mindestbestand</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Umsatz (Monat)</div>
-        <div class="kpi-value" id="kpi-revenue"></div>
-        <div class="kpi-sub">Stand 21.10.2026</div>
-      </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label" data-i18n="dashboard.kpi.offeneAuftraege"></div>
+      <div class="kpi-value num">14</div>
+      <div class="kpi-delta up">+3 ggü. Vorwoche</div>
     </div>
-    <div class="panel">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Auftrag</th>
-              <th scope="col">Kunde</th>
-              <th scope="col">Datum</th>
-              <th scope="col">Status</th>
-              <th scope="col">Betrag</th>
-            </tr>
-          </thead>
-          <tbody id="orders-body"></tbody>
-        </table>
-      </div>
+    <div class="kpi">
+      <div class="kpi-label" data-i18n="dashboard.kpi.umsatzMonat"></div>
+      <div class="kpi-value num currency" data-eur="48250">—</div>
+      <div class="kpi-delta up">+6,2 %</div>
     </div>
-  </main>
+    <div class="kpi">
+      <div class="kpi-label" data-i18n="dashboard.kpi.offeneRechnungen"></div>
+      <div class="kpi-value num currency" data-eur="12980">—</div>
+      <div class="kpi-delta down">7 überfällig</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label" data-i18n="dashboard.kpi.lagerwarnungen"></div>
+      <div class="kpi-value num">3</div>
+      <div class="kpi-delta down">Produkte unter Mindestbestand</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2 data-i18n="dashboard.activity.title"></h2></div>
+    <div class="panel-body flush">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Zeit</th>
+            <th>Ereignis</th>
+            <th>Kunde</th>
+            <th class="num">Betrag</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">09:41</td>
+            <td>Rechnung erstellt — RE-2026-0113</td>
+            <td>Testkunde 3</td>
+            <td class="num currency" data-eur="1840">—</td>
+          </tr>
+          <tr>
+            <td class="num">08:55</td>
+            <td>Auftrag abgeschlossen — AU-2026-0287</td>
+            <td>Testkunde 1</td>
+            <td class="num currency" data-eur="3620">—</td>
+          </tr>
+          <tr>
+            <td class="num">08:12</td>
+            <td>Zahlungseingang — RE-2026-0109</td>
+            <td>Testkunde 5</td>
+            <td class="num currency" data-eur="940">—</td>
+          </tr>
+          <tr>
+            <td class="num">Gestern</td>
+            <td>Neuer Kunde angelegt</td>
+            <td>Testkunde 9</td>
+            <td class="num">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
-  showSession();
-
-  var orders = [
-    {id:'SO-1042', customer:'Testkunde 1', date:'21.10.2026', status:'Versendet', statusClass:'badge-blue', total:1240.00},
-    {id:'SO-1041', customer:'Testkunde 2', date:'20.10.2026', status:'Kommissioniert', statusClass:'badge-amber', total:3890.00},
-    {id:'SO-1040', customer:'Testkunde 3', date:'20.10.2026', status:'Bestätigt', statusClass:'badge-amber', total:540.00},
-    {id:'SO-1039', customer:'Testkunde 4', date:'19.10.2026', status:'Neu', statusClass:'badge-gray', total:2100.00},
-    {id:'SO-1038', customer:'Testkunde 1', date:'18.10.2026', status:'Abgeschlossen', statusClass:'badge-green', total:980.00}
-  ];
-
-  document.getElementById('orders-body').innerHTML = orders.map(function (o) {
-    return '<tr>' +
-      '<td>' + o.id + '</td>' +
-      '<td>' + o.customer + '</td>' +
-      '<td>' + o.date + '</td>' +
-      '<td><span class="badge ' + o.statusClass + '">' + o.status + '</span></td>' +
-      '<td>' + formatEUR(o.total) + '</td>' +
-      '</tr>';
-  }).join('');
-
-  document.getElementById('kpi-invoices-sum').textContent = formatEUR(4925.00);
-  document.getElementById('kpi-revenue').textContent = formatEUR(18240.00);
+(function () {
+  function showBannerIfTutorial() {
+    var auth = window.ErpShell ? window.ErpShell.getAuth() : null;
+    var banner = document.getElementById("tutorial-banner");
+    if (banner && auth && auth.tutorial) banner.style.display = "";
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    showBannerIfTutorial();
+    var dismiss = document.getElementById("tutorial-banner-dismiss");
+    if (dismiss) dismiss.addEventListener("click", function () {
+      document.getElementById("tutorial-banner").style.display = "none";
+    });
+  });
+})();
 </script>
 </body>
 </html>

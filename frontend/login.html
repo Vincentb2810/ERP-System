@@ -1,77 +1,140 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<title>Anmelden – Mini-ERP</title>
-<link rel="stylesheet" href="css/styles.css">
-<style>
-  .login-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;}
-  .login-card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:36px 32px;width:100%;max-width:380px;box-sizing:border-box;}
-  .login-title{font-size:20px;font-weight:700;color:#111827;margin:0 0 4px;}
-  .login-sub{font-size:13px;color:#6B7280;margin:0 0 24px;}
-  .field{margin-bottom:16px;}
-  .field label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;}
-  .field input{width:100%;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;box-sizing:border-box;}
-  .field input:focus{outline:2px solid #2563EB;outline-offset:1px;}
-  .login-btn{width:100%;padding:11px;border:none;border-radius:8px;background:#2563EB;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;}
-  .login-btn:hover{background:#1D4ED8;}
-  .login-error{color:#B91C1C;font-size:13px;margin:0 0 16px;display:none;}
-  .login-hint{font-size:12px;color:#9CA3AF;margin:16px 0 0;text-align:center;}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anmelden · ERP</title>
+<link rel="stylesheet" href="css/theme.css">
 </head>
-<body>
-<div class="login-shell">
-  <div class="login-card">
-    <div class="login-title">Mini-ERP</div>
-    <p class="login-sub">Mit Firmenaccount anmelden</p>
-    <p class="login-error" id="login-error">Bitte alle Felder ausfüllen.</p>
-    <form id="login-form">
+<body data-page="login">
+
+<div class="auth-topbar">
+  <button class="ctl-btn icon-only" id="quick-theme" data-i18n-title="settings.appearance" aria-label="Darstellung">◐</button>
+  <button class="ctl-btn" id="quick-lang">DE</button>
+</div>
+
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="mark">EO</div>
+    <h1 data-i18n="login.title"></h1>
+    <p data-i18n="login.subtitle" style="margin-top:4px"></p>
+
+    <div class="auth-tabs mt-5">
+      <div class="auth-tab active" id="tab-login" data-i18n="login.tab.login"></div>
+      <div class="auth-tab" id="tab-register" data-i18n="login.tab.register"></div>
+    </div>
+
+    <!-- Anmeldung -->
+    <div id="panel-login">
+      <div class="auth-error" id="login-error" data-i18n="login.error"></div>
+      <form id="login-form">
+        <div class="field">
+          <label data-i18n="login.company"></label>
+          <input type="text" id="f-company" autocomplete="organization" required>
+        </div>
+        <div class="field">
+          <label data-i18n="login.email"></label>
+          <input type="email" id="f-email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label data-i18n="login.password"></label>
+          <input type="password" id="f-password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="login.submit"></button>
+        <p class="field-hint mt-5" data-i18n="login.testhint"></p>
+      </form>
+    </div>
+
+    <!-- Neue Firma registrieren: reine Vorschau, ohne Funktion -->
+    <div id="panel-register" style="display:none">
+      <p class="field-hint" data-i18n="register.hint" style="margin-bottom:16px"></p>
       <div class="field">
-        <label for="firma">Firmenname</label>
-        <input id="firma" type="text" autocomplete="organization" required>
+        <label data-i18n="register.company"></label>
+        <input type="text" disabled placeholder="Testfirma GmbH">
       </div>
       <div class="field">
-        <label for="email">E-Mail</label>
-        <input id="email" type="email" autocomplete="email" required>
+        <label data-i18n="register.industry"></label>
+        <select disabled><option>Großhandel</option></select>
       </div>
       <div class="field">
-        <label for="password">Passwort</label>
-        <input id="password" type="password" autocomplete="current-password" required>
+        <label data-i18n="register.size"></label>
+        <select disabled><option>11–50 Mitarbeitende</option></select>
       </div>
-      <button type="submit" class="login-btn">Einloggen</button>
-    </form>
-    <p class="login-hint">Demo-Login: beliebige Werte funktionieren, es gibt noch keine echte Prüfung gegen die Datenbank.</p>
+      <div class="field">
+        <label data-i18n="register.adminEmail"></label>
+        <input type="email" disabled placeholder="admin@testfirma.de">
+      </div>
+      <div class="field">
+        <label data-i18n="register.plan"></label>
+        <select disabled><option>Standard</option></select>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" disabled data-i18n="register.submit"></button>
+      <p class="field-hint mt-5" data-i18n="register.disabledNote"></p>
+    </div>
   </div>
 </div>
-<script src="js/app.js"></script>
+
+<script src="js/locales-de.js"></script>
+<script src="js/locales-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/currency.js"></script>
 <script>
-  if (localStorage.getItem('erpSession')) {
-    window.location.href = 'index.html';
-  }
+(function () {
+  document.getElementById("tab-login").addEventListener("click", function () {
+    this.classList.add("active");
+    document.getElementById("tab-register").classList.remove("active");
+    document.getElementById("panel-login").style.display = "";
+    document.getElementById("panel-register").style.display = "none";
+  });
+  document.getElementById("tab-register").addEventListener("click", function () {
+    this.classList.add("active");
+    document.getElementById("tab-login").classList.remove("active");
+    document.getElementById("panel-register").style.display = "";
+    document.getElementById("panel-login").style.display = "none";
+  });
 
-  document.getElementById('login-form').addEventListener('submit', function (e) {
+  // Noch keine echte Backend-Auth (kommt mit Punkt 5/Neon) — jede ausgefüllte
+  // Kombination lässt einen rein. Eine spezielle Test-E-Mail markiert den
+  // Login zusätzlich fürs Tutorial (Punkt 4).
+  var TUTORIAL_EMAIL = "tutorial@testfirma.de";
+
+  document.getElementById("login-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var firma = document.getElementById('firma').value.trim();
-    var email = document.getElementById('email').value.trim();
-    var password = document.getElementById('password').value;
-    var errorEl = document.getElementById('login-error');
+    var company = document.getElementById("f-company").value.trim();
+    var email = document.getElementById("f-email").value.trim();
+    var password = document.getElementById("f-password").value;
+    var errorBox = document.getElementById("login-error");
 
-    if (!firma || !email || !password) {
-      errorEl.style.display = 'block';
+    var ok = company.length > 0 && email.length > 0 && password.length > 0;
+    if (!ok) {
+      errorBox.classList.add("show");
       return;
     }
-    errorEl.style.display = 'none';
-
-    // Aktuell rein clientseitig (localStorage), ohne echte Backend-Prüfung.
-    // Sobald es einen echten Auth-Endpoint im Backend gibt, hier durch einen
-    // fetch()-Aufruf gegen z. B. POST /api/login ersetzen.
-    localStorage.setItem('erpSession', JSON.stringify({
-      firma: firma,
-      email: email,
-      loggedInAt: new Date().toISOString()
-    }));
-    window.location.href = 'index.html';
+    errorBox.classList.remove("show");
+    var tutorial = email.toLowerCase() === TUTORIAL_EMAIL;
+    localStorage.setItem("erp.auth", JSON.stringify({ company: company, email: email, tutorial: tutorial }));
+    location.href = "index.html";
   });
+
+  document.getElementById("quick-theme").addEventListener("click", function () {
+    var current = window.ErpTheme.effectiveMode();
+    window.ErpTheme.setMode(current === "dark" ? "light" : "dark");
+  });
+  document.getElementById("quick-lang").addEventListener("click", function () {
+    var next = window.ErpI18n.getLang() === "de" ? "en" : "de";
+    window.ErpI18n.setLang(next);
+    document.getElementById("quick-lang").textContent = next.toUpperCase();
+  });
+  document.getElementById("quick-lang").textContent = window.ErpI18n.getLang().toUpperCase();
+
+  // Bereits angemeldet? Direkt ins Dashboard.
+  try {
+    if (JSON.parse(localStorage.getItem("erp.auth") || "null")) {
+      location.href = "index.html";
+    }
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
