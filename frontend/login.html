@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Anmelden – Mini-ERP</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .login-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;}
+  .login-card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:36px 32px;width:100%;max-width:380px;box-sizing:border-box;}
+  .login-title{font-size:20px;font-weight:700;color:#111827;margin:0 0 4px;}
+  .login-sub{font-size:13px;color:#6B7280;margin:0 0 24px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;}
+  .field input{width:100%;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;box-sizing:border-box;}
+  .field input:focus{outline:2px solid #2563EB;outline-offset:1px;}
+  .login-btn{width:100%;padding:11px;border:none;border-radius:8px;background:#2563EB;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;}
+  .login-btn:hover{background:#1D4ED8;}
+  .login-error{color:#B91C1C;font-size:13px;margin:0 0 16px;display:none;}
+  .login-hint{font-size:12px;color:#9CA3AF;margin:16px 0 0;text-align:center;}
+</style>
+</head>
+<body>
+<div class="login-shell">
+  <div class="login-card">
+    <div class="login-title">Mini-ERP</div>
+    <p class="login-sub">Mit Firmenaccount anmelden</p>
+    <p class="login-error" id="login-error">Bitte alle Felder ausfüllen.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="firma">Firmenname</label>
+        <input id="firma" type="text" autocomplete="organization" required>
+      </div>
+      <div class="field">
+        <label for="email">E-Mail</label>
+        <input id="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Passwort</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="login-btn">Einloggen</button>
+    </form>
+    <p class="login-hint">Demo-Login: beliebige Werte funktionieren, es gibt noch keine echte Prüfung gegen die Datenbank.</p>
+  </div>
+</div>
+<script src="js/app.js"></script>
+<script>
+  if (localStorage.getItem('erpSession')) {
+    window.location.href = 'index.html';
+  }
+
+  document.getElementById('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var firma = document.getElementById('firma').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value;
+    var errorEl = document.getElementById('login-error');
+
+    if (!firma || !email || !password) {
+      errorEl.style.display = 'block';
+      return;
+    }
+    errorEl.style.display = 'none';
+
+    // Aktuell rein clientseitig (localStorage), ohne echte Backend-Prüfung.
+    // Sobald es einen echten Auth-Endpoint im Backend gibt, hier durch einen
+    // fetch()-Aufruf gegen z. B. POST /api/login ersetzen.
+    localStorage.setItem('erpSession', JSON.stringify({
+      firma: firma,
+      email: email,
+      loggedInAt: new Date().toISOString()
+    }));
+    window.location.href = 'index.html';
+  });
+</script>
+</body>
+</html>

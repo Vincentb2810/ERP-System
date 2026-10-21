@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>
+  if (!localStorage.getItem('erpSession')) {
+    window.location.href = 'login.html';
+  }
+</script>
+<title>Kunden – Mini-ERP</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar" aria-label="Hauptnavigation">
+    <div class="brand">Mini-ERP</div>
+    <a class="navlink" href="index.html">Dashboard</a>
+    <a class="navlink navlink-active" href="kunden.html">Kunden</a>
+    <a class="navlink" href="produkte.html">Produkte &amp; Lager</a>
+    <a class="navlink" href="auftraege.html">Aufträge</a>
+    <a class="navlink" href="rechnungen.html">Rechnungen</a>
+    <a class="navlink" href="benutzer.html">Benutzer &amp; Rollen</a>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E5E7EB;">
+      <div id="session-info" style="padding:0 12px;font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
+      <button type="button" class="navlink" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font:inherit;" onclick="logout()">Abmelden</button>
+    </div>
+  </nav>
+  <main class="content">
+    <h1>Kunden</h1>
+    <p class="subtitle">Stammdaten aller Kunden</p>
+    <div class="toolbar">
+      <div>
+        <label class="visually-hidden" for="customer-search">Kunden durchsuchen</label>
+        <input id="customer-search" class="search" type="search" placeholder="Name oder E-Mail suchen…">
+      </div>
+      <span style="font-size:13px;color:#6B7280" id="customer-count"></span>
+    </div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Kunden-ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">E-Mail</th>
+              <th scope="col">Rechnungsadresse</th>
+            </tr>
+          </thead>
+          <tbody id="customers-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="js/app.js"></script>
+<script>
+  showSession();
+
+  var customers = [
+    {id:'C-1001', name:'Testkunde 1', email:'testkunde1@test.de', billing:'Teststraße 1, 12345 Teststadt'},
+    {id:'C-1002', name:'Testkunde 2', email:'testkunde2@test.de', billing:'Teststraße 2, 12345 Teststadt'},
+    {id:'C-1003', name:'Testkunde 3', email:'testkunde3@test.de', billing:'Teststraße 3, 12345 Teststadt'},
+    {id:'C-1004', name:'Testkunde 4', email:'testkunde4@test.de', billing:'Teststraße 4, 12345 Teststadt'},
+    {id:'C-1005', name:'Testkunde 5', email:'testkunde5@test.de', billing:'Teststraße 5, 12345 Teststadt'}
+  ];
+
+  function render(query) {
+    var q = (query || '').toLowerCase();
+    var filtered = customers.filter(function (c) {
+      return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.email.toLowerCase().indexOf(q) !== -1;
+    });
+    document.getElementById('customers-body').innerHTML = filtered.map(function (c) {
+      return '<tr>' +
+        '<td>' + c.id + '</td>' +
+        '<td>' + c.name + '</td>' +
+        '<td><a href="mailto:' + c.email + '">' + c.email + '</a></td>' +
+        '<td>' + c.billing + '</td>' +
+        '</tr>';
+    }).join('');
+    document.getElementById('customer-count').textContent = filtered.length + ' Kunden';
+  }
+
+  document.getElementById('customer-search').addEventListener('input', function (e) {
+    render(e.target.value);
+  });
+  render('');
+</script>
+</body>
+</html>
