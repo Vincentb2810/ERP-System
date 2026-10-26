@@ -24,14 +24,9 @@
       <div class="auth-tab" id="tab-register" data-i18n="login.tab.register"></div>
     </div>
 
-    <!-- Anmeldung -->
     <div id="panel-login">
       <div class="auth-error" id="login-error" data-i18n="login.error"></div>
       <form id="login-form">
-        <div class="field">
-          <label data-i18n="login.company"></label>
-          <input type="text" id="f-company" autocomplete="organization" required>
-        </div>
         <div class="field">
           <label data-i18n="login.email"></label>
           <input type="email" id="f-email" autocomplete="email" required>
@@ -45,7 +40,6 @@
       </form>
     </div>
 
-    <!-- Neue Firma registrieren: reine Vorschau, ohne Funktion -->
     <div id="panel-register" style="display:none">
       <p class="field-hint" data-i18n="register.hint" style="margin-bottom:16px"></p>
       <div class="field">
@@ -79,6 +73,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/theme.js"></script>
 <script src="js/currency.js"></script>
+<script src="js/api.js"></script>
 <script>
 (function () {
   document.getElementById("tab-login").addEventListener("click", function () {
@@ -94,27 +89,32 @@
     document.getElementById("panel-login").style.display = "none";
   });
 
-  // Noch keine echte Backend-Auth (kommt mit Punkt 5/Neon) — jede ausgefüllte
-  // Kombination lässt einen rein. Eine spezielle Test-E-Mail markiert den
-  // Login zusätzlich fürs Tutorial (Punkt 4).
-  var TUTORIAL_EMAIL = "tutorial@testfirma.de";
-
   document.getElementById("login-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var company = document.getElementById("f-company").value.trim();
     var email = document.getElementById("f-email").value.trim();
     var password = document.getElementById("f-password").value;
     var errorBox = document.getElementById("login-error");
-
-    var ok = company.length > 0 && email.length > 0 && password.length > 0;
-    if (!ok) {
-      errorBox.classList.add("show");
-      return;
-    }
     errorBox.classList.remove("show");
-    var tutorial = email.toLowerCase() === TUTORIAL_EMAIL;
-    localStorage.setItem("erp.auth", JSON.stringify({ company: company, email: email, tutorial: tutorial }));
-    location.href = "index.html";
+
+    fetch(window.ErpApi.BASE_URL + "/auth/login", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("login-failed");
+        return res.json();
+      })
+      .then(function (user) {
+        localStorage.setItem("erp.auth", JSON.stringify({
+          id: user.id, name: user.name, email: user.email, role: user.role, tutorial: false
+        }));
+        location.href = "index.html";
+      })
+      .catch(function () {
+        errorBox.classList.add("show");
+      });
   });
 
   document.getElementById("quick-theme").addEventListener("click", function () {
@@ -128,7 +128,6 @@
   });
   document.getElementById("quick-lang").textContent = window.ErpI18n.getLang().toUpperCase();
 
-  // Bereits angemeldet? Direkt ins Dashboard.
   try {
     if (JSON.parse(localStorage.getItem("erp.auth") || "null")) {
       location.href = "index.html";

@@ -42,8 +42,22 @@
   }
 
   function logout() {
-    localStorage.removeItem(AUTH_KEY);
-    location.href = "login.html";
+    fetch(window.ErpApi.BASE_URL + "/auth/logout", { method: "POST", credentials: "include" })
+      .finally(function () {
+        localStorage.removeItem(AUTH_KEY);
+        location.href = "login.html";
+      });
+  }
+
+  function verifySessionInBackground() {
+    fetch(window.ErpApi.BASE_URL + "/auth/me", { credentials: "include" })
+      .then(function (res) {
+        if (!res.ok) {
+          localStorage.removeItem(AUTH_KEY);
+          location.href = "login.html";
+        }
+      })
+      .catch(function () {});
   }
 
   function buildSidebar() {
@@ -70,7 +84,7 @@
 
     html += '<div class="sidebar-utility">';
     if (auth) {
-      html += '<div class="sidebar-session">' + escapeHtml(auth.company) +
+      html += '<div class="sidebar-session">' + escapeHtml(auth.name) +
         (auth.email ? ' · ' + escapeHtml(auth.email) : '') + '</div>';
     }
     html += '<button class="navlink" id="erp-settings-btn" data-i18n-title="topbar.settings">' +
@@ -233,6 +247,7 @@
     window.ErpI18n.applyTranslations();
     wireSidebarEvents();
     wireEvents();
+    verifySessionInBackground();
   }
 
   document.addEventListener("DOMContentLoaded", mount);

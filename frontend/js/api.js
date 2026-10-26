@@ -25,20 +25,22 @@
     var url = /^https?:\/\//.test(path) ? path : BASE_URL + path;
 
     var wrapped = withTimeout(function (signal) {
-      return fetch(url, Object.assign({}, options, { signal: signal }));
+      return fetch(url, Object.assign({ credentials: "include" }, options, { signal: signal }));
     }, options.timeout || TIMEOUT_MS);
 
     return wrapped.promise
       .then(function (res) {
-        if (!res.ok && res.status >= 500) {
-          throw new Error("server-error-" + res.status);
+       if (res.status === 401) {
+         location.href = "login.html";
+         throw new Error("not-authenticated");
         }
-        return res;
+        if (!res.ok && res.status >= 500) {
+         throw new Error("server-error-" + res.status);
+       }
+       return res;
       })
       .catch(function (err) {
-        // Netzwerkfehler / Timeout / Server down → Verbindungsfehlerseite,
-        // statt die Seite mit leeren Tabellen stehen zu lassen.
-        if (!options.silent) goToConnectionError();
+        if (err.message !== "not-authenticated" && !options.silent) goToConnectionError();
         throw err;
       });
   }
