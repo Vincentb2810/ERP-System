@@ -6,6 +6,8 @@
 
 Das Projekt ist: ERP-System für Order-to-Cash mit Java Spring Boot
 
+![Dashboard des Mini-ERP](docs/images/dashboard.png)
+
 - **Idee**: Eine Website mit Kunden, Bestellungen, Lagerbestand, Rechnungen, Rollen und ihren entsprechenden Rollenrechten, die von Unternehmen genutzt werden könnte, um ihre Tätigkeiten verfolgen und dokumentieren zu können.
 
 - **Tech**: Java mit Spring Boot, SQL, Docker Compose, APIs
