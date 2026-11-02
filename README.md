@@ -2,6 +2,9 @@
 
 **Java, SQL, API, UI, Frontend, Backend**
 
+![description](<img width="2940" height="1668" alt="image" src="https://github.com/user-attachments/assets/3ad259f3-cf6e-41f7-843a-108505d1124e" />)
+
+
 ## Wir arbeiten gemeinsam aktiv an diesem Projekt neben unseren Tätigkeiten im Wirtschaftsinformatik (B. Sc.) Studium
 
 Das Projekt ist: ERP-System für Order-to-Cash mit Java Spring Boot
