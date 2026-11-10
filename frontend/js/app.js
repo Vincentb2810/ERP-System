@@ -12,8 +12,16 @@
     });
   }
 
+  // Für Daten aus der API, die per innerHTML eingesetzt werden.
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
   window.ErpApp = {
-    refreshCurrencyDisplays: refreshCurrencyDisplays
+    refreshCurrencyDisplays: refreshCurrencyDisplays,
+    escapeHtml: escapeHtml
   };
 
   document.addEventListener("DOMContentLoaded", function () {

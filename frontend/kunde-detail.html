@@ -111,11 +111,6 @@
     return '<span class="badge ' + cls + '" data-i18n="' + key + '"></span>';
   }
 
-  function badge(map, status) {
-    var s = map[status] || { label: status, cls: "neutral" };
-    return '<span class="badge ' + s.cls + '">' + s.label + '</span>';
-  }
-
   function render(kunde, orders, invoices) {
     document.getElementById("kunde-content").style.display = "";
 
@@ -128,14 +123,15 @@
     document.getElementById("kd-auftraege-count").textContent = kunde.orderCount;
     document.getElementById("kd-rechnungen-count").textContent = kunde.invoiceCount;
 
+    var esc = window.ErpApp.escapeHtml;
     document.getElementById("kd-auftraege-tbody").innerHTML = orders.map(function (o) {
-      return '<tr><td class="num">' + o.orderNumber + '</td><td class="num">' + o.orderDate +
-        '</td><td class="num currency" data-eur="' + o.totalAmount + '">—</td><td>' + badge(ORDER_STATUS_KEY, ORDER_STATUS_CLASS, o.status) + '</td></tr>';
+      return '<tr><td class="num">' + esc(o.orderNumber) + '</td><td class="num">' + esc(o.orderDate) +
+        '</td><td class="num currency" data-eur="' + esc(o.totalAmount) + '">—</td><td>' + badge(ORDER_STATUS_KEY, ORDER_STATUS_CLASS, o.status) + '</td></tr>';
     }).join("") || '<tr><td colspan="4" class="text-faint">—</td></tr>';
 
     document.getElementById("kd-rechnungen-tbody").innerHTML = invoices.map(function (r) {
-      return '<tr><td class="num">' + r.invoiceNumber + '</td><td class="num">' + r.dueDate +
-        '</td><td class="num currency" data-eur="' + r.amount + '">—</td><td>' + badge(INVOICE_STATUS_KEY, INVOICE_STATUS_CLASS, r.status) + '</td></tr>';
+      return '<tr><td class="num">' + esc(r.invoiceNumber) + '</td><td class="num">' + esc(r.dueDate) +
+        '</td><td class="num currency" data-eur="' + esc(r.amount) + '">—</td><td>' + badge(INVOICE_STATUS_KEY, INVOICE_STATUS_CLASS, r.status) + '</td></tr>';
     }).join("") || '<tr><td colspan="4" class="text-faint">—</td></tr>';
 
     window.ErpI18n.applyTranslations();

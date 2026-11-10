@@ -49,12 +49,13 @@
     var rows = allCustomers.filter(function (c) {
       return !q || c.name.toLowerCase().indexOf(q) > -1 || c.email.toLowerCase().indexOf(q) > -1;
     });
+    var esc = window.ErpApp.escapeHtml;
     tbody.innerHTML = rows.map(function (c) {
-      return '<tr onclick="location.href=\'kunde-detail.html?id=' + c.id + '\'" style="cursor:pointer">' +
-        '<td>' + c.name + '</td>' +
-        '<td>' + c.email + '</td>' +
-        '<td>' + c.billingAddress + '</td>' +
-        '<td class="num currency" data-eur="' + c.revenue + '">—</td>' +
+      return '<tr onclick="location.href=\'kunde-detail.html?id=' + encodeURIComponent(c.id) + '\'" style="cursor:pointer">' +
+        '<td>' + esc(c.name) + '</td>' +
+        '<td>' + esc(c.email) + '</td>' +
+        '<td>' + esc(c.billingAddress) + '</td>' +
+        '<td class="num currency" data-eur="' + esc(c.revenue) + '">—</td>' +
         '</tr>';
     }).join("");
     window.ErpI18n.applyTranslations(tbody);
