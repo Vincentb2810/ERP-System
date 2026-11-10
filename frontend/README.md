@@ -1,7 +1,6 @@
 # Nebenprojekt-Uni – Frontend (Phase 1: Design-Grundlage)
 
-Diese Version ersetzt den Inhalt eures `frontend/`-Ordners. Sie baut auf dem
-bisherigen reinen HTML/CSS/JS-Ansatz auf (kein npm, kein Build-Schritt).
+Reines HTML/CSS/JS (kein npm, kein Build-Schritt).
 
 ## Design & Anordnung
 
@@ -61,12 +60,9 @@ dahinter verbirgt (siehe unten), nicht die Optik selbst.
 Login-Status bleibt wie bisher über `localStorage` beim Reload erhalten
 (echte Backend-Auth kommt mit Punkt 5/Neon).
 
-## Einbauen
+## Starten
 
 ```bash
-cd ~/Nebenprojekt-Uni
-rm -rf frontend
-unzip -o /mnt/c/Users/vbonm/Downloads/frontend.zip -d .
 cd frontend
 python3 -m http.server 8000
 ```

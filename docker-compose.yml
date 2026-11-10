@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: projekt_user
       POSTGRES_PASSWORD: projekt_pass
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
 

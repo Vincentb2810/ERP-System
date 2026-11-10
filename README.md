@@ -23,3 +23,22 @@ Kommunikation und Dokumentation erfolgt stets auf Microsoft Teams und ebenfalls 
 **frontend/**: Weboberfläche
 <br>
 **docs/**: Dokumentation (ER-Modell, später UML-Diagramme)
+
+## Lokal starten
+
+Voraussetzungen: Docker, Java 21
+
+```bash
+docker compose up -d                 # PostgreSQL auf localhost:5433
+cd backend && ./mvnw spring-boot:run # Backend auf http://localhost:8080
+cd frontend && python3 -m http.server 8000
+```
+
+Danach `http://localhost:8000/login.html` öffnen.
+
+> **Hinweis:** Die Zugangsdaten in `docker-compose.yml` und
+> `application.properties` sowie das Test-Passwort der Seed-Daten
+> (`V2__seed_data.sql`) sind reine Demo-Werte für die lokale Entwicklung.
+> Für echte Umgebungen eigene Zugangsdaten per Umgebungsvariablen
+> (z. B. `SPRING_DATASOURCE_PASSWORD`) bzw. eine nicht eingecheckte
+> `application-cloud.properties` verwenden.
