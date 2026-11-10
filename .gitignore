@@ -24,3 +24,17 @@ hs_err_pid*
 replay_pid*
 
 application-cloud.properties
+
+# Lokale Zugangsdaten / Secrets (niemals committen)
+application-local.properties
+.env
+.env.*
+*.pem
+*.key
+cookies.txt
+
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
