@@ -1,8 +1,6 @@
-// Zentrale Testdaten. Generische Bezeichnungen ("Testkunde 1" usw.), keine
-// erfundenen Firmennamen — bewusst so gehalten, damit später der Umstieg auf
-// echte Daten aus der REST-API (Punkt 5) nicht mit Demo-Branding verwechselt
-// werden kann. Beträge sind in EUR hinterlegt; die Anzeige rechnet über
-// js/currency.js in die gewählte Währung um.
+// Testdaten für das Frontend, solange die Seiten noch nicht an die REST-API
+// angebunden sind. Beträge sind in EUR hinterlegt; js/currency.js rechnet die
+// Anzeige in die gewählte Währung um.
 window.ERP_TESTDATA = {
 
   customers: [
@@ -79,13 +77,13 @@ window.ERP_TESTDATA = {
     { name: "Testuser 4", email: "testuser4@testfirma.de", rolle: "Lager", status: "inaktiv" }
   ],
 
-    // Für die Dashboard-Diagramme: Umsatz der letzten 6 Monate.
+  // Für die Dashboard-Diagramme: Umsatz der letzten 6 Monate.
   revenueHistory: [
-    { monat: "Mai",  betragEur: 31200 },
-    { monat: "Jun",  betragEur: 38750 },
-    { monat: "Jul",  betragEur: 35420 },
-    { monat: "Aug",  betragEur: 29980 },
-    { monat: "Sep",  betragEur: 41600 },
-    { monat: "Okt",  betragEur: 48250 }
+    { monat: "2026-05", betragEur: 31200 },
+    { monat: "2026-06", betragEur: 38750 },
+    { monat: "2026-07", betragEur: 35420 },
+    { monat: "2026-08", betragEur: 29980 },
+    { monat: "2026-09", betragEur: 41600 },
+    { monat: "2026-10", betragEur: 48250 }
   ]
 };

@@ -1,7 +1,5 @@
-// Schlichte, abhängigkeitsfreie SVG-Diagramme (kein Chart.js/React, passt
-// zum Rest: kein npm, kein Build). Farben laufen über CSS-Variablen
-// (var(--accent) usw.), passen sich also automatisch an Dark/Light an,
-// ohne dass bei einem Theme-Wechsel neu gezeichnet werden muss.
+// SVG-Diagramme ohne externe Bibliothek. Die Farben kommen aus CSS-Variablen
+// (var(--accent) usw.) und passen sich dadurch automatisch an Dark/Light an.
 (function () {
   "use strict";
 

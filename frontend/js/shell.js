@@ -1,10 +1,7 @@
 // App-Shell: Sidebar, Einstellungen, Login-Guard.
 // Wird auf jeder ERP-Seite (außer login.html / error.html) eingebunden.
-// Anordnung bewusst wie im vorherigen Frontend: schlichte Sidebar mit
-// Textlinks, Seitentitel steht im Content statt in einer eigenen Topbar.
-// Reine DOM-Erzeugung per JS, kein fetch() von Partial-Dateien, damit das
-// Ganze sowohl per "python3 -m http.server" als auch per Doppelklick läuft
-// (fetch von lokalen Dateien scheitert unter file:// an CORS).
+// Das Markup wird per JS erzeugt statt per fetch() geladen, weil fetch()
+// unter file:// nicht funktioniert.
 (function () {
   "use strict";
 
