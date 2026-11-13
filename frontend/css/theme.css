@@ -1,8 +1,6 @@
 /* ============================================================
    Nebenprojekt-Uni – Mini-ERP
-   Farbpalette an das vorherige Frontend angelehnt (helles Grau/
-   Weiß, dezente Grautöne, blauer Akzent) — neu dazugekommen ist
-   nur der Dark-Mode-Zweig, den es vorher nicht gab.
+   Helles Grau/Weiß mit blauem Akzent, dazu ein Dark Mode.
    ============================================================ */
 
 :root {
@@ -128,9 +126,7 @@ a:hover { text-decoration: underline; }
 }
 
 /* ============================================================
-   App shell: sidebar + content — Anordnung wie im vorherigen
-   Frontend (schlichte Sidebar mit Textlinks, Seitentitel im
-   Content statt eigener Topbar-Leiste).
+   App-Shell: Sidebar + Inhalt
    ============================================================ */
 
 .app-shell {
@@ -299,7 +295,7 @@ a:hover { text-decoration: underline; }
 .widget-picker-item input { margin: 0; }
 
 /* ============================================================
-   Panels (ledger sheets, not SaaS cards)
+   Panels
    ============================================================ */
 
 .panel {

@@ -22,6 +22,7 @@ Lagerbestand, Rechnungen, Rollenrechte.
 
 ## Dokumentation
 
-- [User Stories](./user-stories.md)
-- [ER-Modell](./er-modell.md)
-- [UML-Diagramme](./uml.md)
+- [Allgemeine Dokumentation](./general-documentation.md) – Architektur,
+  Entscheidungen, aktueller Stand
+- User Stories, ER-Modell und UML-Diagramme (`user-stories.md`,
+  `er-modell.md`, `uml.md`) – in Arbeit

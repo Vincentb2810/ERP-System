@@ -1,8 +1,5 @@
-// Dünner Wrapper um fetch() für den künftigen Spring-Boot-Backend-Zugriff
-// (Punkt 5: Datenbank-/Backend-Anbindung). Aktuell liefern die Seiten noch
-// hart codierte Testdaten; sobald echte Endpunkte stehen, läuft jeder Aufruf
-// hier durch und zeigt bei Verbindungsverlust die Fehlerseite statt eines
-// stillen Fehlers.
+// Wrapper um fetch() für Aufrufe an das Spring-Boot-Backend. Bei
+// Verbindungsproblemen wird auf die Fehlerseite umgeleitet.
 (function () {
   "use strict";
 

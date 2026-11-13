@@ -94,9 +94,8 @@
     document.getElementById("panel-login").style.display = "none";
   });
 
-  // Noch keine echte Backend-Auth (kommt mit Punkt 5/Neon) — jede ausgefüllte
-  // Kombination lässt einen rein. Eine spezielle Test-E-Mail markiert den
-  // Login zusätzlich fürs Tutorial (Punkt 4).
+  // Demo-Login ohne Backend: Jede vollständig ausgefüllte Kombination wird
+  // akzeptiert. Mit TUTORIAL_EMAIL wird zusätzlich der Tutorial-Hinweis aktiviert.
   var TUTORIAL_EMAIL = "tutorial@testfirma.de";
 
   document.getElementById("login-form").addEventListener("submit", function (e) {

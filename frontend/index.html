@@ -29,23 +29,23 @@
   <div class="kpi-row" data-widget="kpis">
     <div class="kpi">
       <div class="kpi-label" data-i18n="dashboard.kpi.offeneAuftraege"></div>
-      <div class="kpi-value num">14</div>
-      <div class="kpi-delta up">+3 ggü. Vorwoche</div>
+      <div class="kpi-value num" id="kpi-orders">—</div>
+      <div class="kpi-delta" id="kpi-orders-delta"></div>
     </div>
     <div class="kpi">
       <div class="kpi-label" data-i18n="dashboard.kpi.umsatzMonat"></div>
-      <div class="kpi-value num currency" data-eur="48250">—</div>
-      <div class="kpi-delta up">+6,2 %</div>
+      <div class="kpi-value num currency" id="kpi-revenue" data-eur="0">—</div>
+      <div class="kpi-delta" id="kpi-revenue-delta"></div>
     </div>
     <div class="kpi">
       <div class="kpi-label" data-i18n="dashboard.kpi.offeneRechnungen"></div>
-      <div class="kpi-value num currency" data-eur="12980">—</div>
-      <div class="kpi-delta down">7 überfällig</div>
+      <div class="kpi-value num currency" id="kpi-invoices" data-eur="0">—</div>
+      <div class="kpi-delta" id="kpi-invoices-delta"></div>
     </div>
     <div class="kpi">
       <div class="kpi-label" data-i18n="dashboard.kpi.lagerwarnungen"></div>
-      <div class="kpi-value num">3</div>
-      <div class="kpi-delta down">Produkte unter Mindestbestand</div>
+      <div class="kpi-value num" id="kpi-stock">—</div>
+      <div class="kpi-delta down" data-i18n="dashboard.kpi.unterMindestbestand"></div>
     </div>
   </div>
 
@@ -77,36 +77,36 @@
       <table class="ledger">
         <thead>
           <tr>
-            <th>Zeit</th>
-            <th>Ereignis</th>
-            <th>Kunde</th>
-            <th class="num">Betrag</th>
+            <th data-i18n="dashboard.activity.col.zeit"></th>
+            <th data-i18n="dashboard.activity.col.ereignis"></th>
+            <th data-i18n="dashboard.activity.col.kunde"></th>
+            <th class="num" data-i18n="dashboard.activity.col.betrag"></th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td class="num">09:41</td>
-            <td>Rechnung erstellt — RE-2026-0113</td>
+            <td><span data-i18n="dashboard.activity.rechnungErstellt"></span> — RE-2026-0113</td>
             <td>Testkunde 3</td>
             <td class="num currency" data-eur="1840">—</td>
           </tr>
           <tr>
             <td class="num">08:55</td>
-            <td>Auftrag abgeschlossen — AU-2026-0287</td>
+            <td><span data-i18n="dashboard.activity.auftragAbgeschlossen"></span> — AU-2026-0287</td>
             <td>Testkunde 1</td>
             <td class="num currency" data-eur="3620">—</td>
           </tr>
           <tr>
             <td class="num">08:12</td>
-            <td>Zahlungseingang — RE-2026-0109</td>
-            <td>Testkunde 5</td>
-            <td class="num currency" data-eur="940">—</td>
+            <td><span data-i18n="dashboard.activity.zahlungseingang"></span> — RE-2026-0105</td>
+            <td>Testkunde 1</td>
+            <td class="num currency" data-eur="3620">—</td>
           </tr>
           <tr>
-            <td class="num">Gestern</td>
-            <td>Neuer Kunde angelegt</td>
-            <td>Testkunde 9</td>
-            <td class="num">—</td>
+            <td class="num" data-i18n="dashboard.activity.gestern"></td>
+            <td><span data-i18n="dashboard.activity.auftragAngelegt"></span> — AU-2026-0288</td>
+            <td>Testkunde 3</td>
+            <td class="num currency" data-eur="1180">—</td>
           </tr>
         </tbody>
       </table>
@@ -170,11 +170,63 @@
     });
   }
 
+  function locale() {
+    return window.ErpI18n.getLang() === "en" ? "en-GB" : "de-DE";
+  }
+
+  // "2026-10" -> "Okt." / "Oct"
+  function monthLabel(yearMonth) {
+    var parts = yearMonth.split("-");
+    var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, 1));
+    return new Intl.DateTimeFormat(locale(), { month: "short", timeZone: "UTC" }).format(date);
+  }
+
+  function setDelta(el, text, direction) {
+    el.textContent = text;
+    el.classList.toggle("up", direction === "up");
+    el.classList.toggle("down", direction === "down");
+  }
+
+  function renderKpis() {
+    var data = window.ERP_TESTDATA;
+    var t = window.ErpI18n.t;
+
+    var openOrders = data.orders.filter(function (o) { return o.status !== "abgeschlossen"; });
+    var inShipping = openOrders.filter(function (o) { return o.status === "versand"; }).length;
+    document.getElementById("kpi-orders").textContent = openOrders.length;
+    setDelta(document.getElementById("kpi-orders-delta"),
+      t("dashboard.kpi.imVersand").replace("{n}", inShipping), null);
+
+    var history = data.revenueHistory;
+    var current = history[history.length - 1].betragEur;
+    var previous = history[history.length - 2].betragEur;
+    var change = (current - previous) / previous;
+    document.getElementById("kpi-revenue").setAttribute("data-eur", current);
+    var pct = new Intl.NumberFormat(locale(), {
+      style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero"
+    }).format(change);
+    setDelta(document.getElementById("kpi-revenue-delta"),
+      t("dashboard.kpi.vormonat").replace("{p}", pct), change >= 0 ? "up" : "down");
+
+    var unpaid = data.invoices.filter(function (r) { return r.status !== "bezahlt"; });
+    var overdue = unpaid.filter(function (r) { return r.status === "ueberfaellig"; }).length;
+    var unpaidSum = unpaid.reduce(function (sum, r) { return sum + r.betragEur; }, 0);
+    document.getElementById("kpi-invoices").setAttribute("data-eur", unpaidSum);
+    setDelta(document.getElementById("kpi-invoices-delta"),
+      t("dashboard.kpi.ueberfaellig").replace("{n}", overdue), overdue > 0 ? "down" : null);
+
+    document.getElementById("kpi-stock").textContent = data.products.filter(function (p) {
+      return p.bestand < p.mindestbestand;
+    }).length;
+
+    window.ErpApp.refreshCurrencyDisplays();
+  }
+
   function renderCharts() {
     var data = window.ERP_TESTDATA;
 
     window.ErpCharts.renderBarChart(document.getElementById("chart-revenue"), {
-      labels: data.revenueHistory.map(function (r) { return r.monat; }),
+      labels: data.revenueHistory.map(function (r) { return monthLabel(r.monat); }),
       values: data.revenueHistory.map(function (r) { return r.betragEur; }),
       formatTitle: function (v) { return window.ErpCurrency.format(v); }
     });
@@ -216,6 +268,7 @@
 
     applyWidgetVisibility();
     buildWidgetPickerMenu();
+    renderKpis();
     renderCharts();
 
     var pickerBtn = document.getElementById("widget-picker-btn");
@@ -229,11 +282,11 @@
     });
   });
 
-  document.addEventListener("erp:lang-changed", renderCharts);
-  document.addEventListener("erp:currency-changed", renderCharts);
+  document.addEventListener("erp:lang-changed", function () { renderKpis(); renderCharts(); });
+  document.addEventListener("erp:currency-changed", function () { renderKpis(); renderCharts(); });
 
-  // Breite des Balkendiagramms hängt vom Container ab (siehe charts.js) —
-  // nach Sidebar-Ein-/Ausklappen und bei Fenstergröße neu zeichnen.
+  // Die Breite des Balkendiagramms hängt vom Container ab, daher nach dem
+  // Ein-/Ausklappen der Sidebar und bei Größenänderung neu zeichnen.
   document.addEventListener("erp:sidebar-toggled", function () {
     setTimeout(renderCharts, 170); // nach dem CSS-Transition der Sidebar-Breite
   });

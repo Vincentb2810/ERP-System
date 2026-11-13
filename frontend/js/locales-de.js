@@ -32,6 +32,9 @@ window.I18N_DE = {
   "settings.currency": "Währung",
   "settings.close": "Schließen",
 
+  // Allgemein
+  "common.demoDisabled": "In der Demo-Version noch nicht verfügbar",
+
   // Login
   "login.title": "Anmelden",
   "login.subtitle": "Mini-ERP für Order-to-Cash",
@@ -52,9 +55,9 @@ window.I18N_DE = {
   "register.submit": "Firma registrieren",
   "register.disabledNote": "Registrierung ist in dieser Vorschau deaktiviert.",
 
-  // Tutorial-Hook (Punkt 4 — Inhalt folgt noch)
+  // Tutorial
   "tutorial.placeholder.title": "Tutorial-Login erkannt",
-  "tutorial.placeholder.body": "Mit tutorial@testfirma.de angemeldet. Die eigentliche Tour durch die Funktionen kommt noch — sag mir, was sie zeigen soll.",
+  "tutorial.placeholder.body": "Mit tutorial@testfirma.de angemeldet. Eine geführte Tour durch die Funktionen folgt in einer späteren Version.",
   "tutorial.placeholder.dismiss": "Verstanden",
 
   // Dashboard
@@ -64,8 +67,21 @@ window.I18N_DE = {
   "dashboard.kpi.umsatzMonat": "Umsatz (Monat)",
   "dashboard.kpi.offeneRechnungen": "Offene Rechnungen",
   "dashboard.kpi.lagerwarnungen": "Lagerwarnungen",
+  "dashboard.kpi.imVersand": "davon {n} im Versand",
+  "dashboard.kpi.vormonat": "{p} ggü. Vormonat",
+  "dashboard.kpi.ueberfaellig": "{n} überfällig",
+  "dashboard.kpi.unterMindestbestand": "Produkte unter Mindestbestand",
   "dashboard.activity.title": "Letzte Aktivität",
   "dashboard.activity.empty": "Noch keine Aktivität.",
+  "dashboard.activity.col.zeit": "Zeit",
+  "dashboard.activity.col.ereignis": "Ereignis",
+  "dashboard.activity.col.kunde": "Kunde",
+  "dashboard.activity.col.betrag": "Betrag",
+  "dashboard.activity.gestern": "Gestern",
+  "dashboard.activity.rechnungErstellt": "Rechnung erstellt",
+  "dashboard.activity.auftragAbgeschlossen": "Auftrag abgeschlossen",
+  "dashboard.activity.zahlungseingang": "Zahlungseingang",
+  "dashboard.activity.auftragAngelegt": "Auftrag angelegt",
   "dashboard.customize": "Ansicht anpassen",
   "dashboard.revenue.title": "Umsatz-Verlauf",
   "dashboard.orderStatus.title": "Auftragsstatus",

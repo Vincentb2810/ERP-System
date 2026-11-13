@@ -36,9 +36,7 @@
 (function () {
   var params = new URLSearchParams(location.search);
   var reason = params.get("reason") || "connection";
-  // Nur lokale Seitennamen (z. B. "kunden.html") zulassen — sonst ließe sich
-  // über ?from=javascript:... oder eine fremde URL Code einschleusen bzw.
-  // auf eine fremde Seite umleiten.
+  // Nur lokale Seitennamen zulassen (verhindert javascript:-URLs und Weiterleitungen nach außen)
   var from = params.get("from") || "";
   if (!/^[A-Za-z0-9_-]+\.html$/.test(from)) from = "index.html";
 

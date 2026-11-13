@@ -1,6 +1,6 @@
 # Projekt-Doku — Allgemeine Dokumentation
 
-Stand: 27.10.2026
+Stand: 13.11.2026
 
 Mini-ERP-System (Order-to-Cash) für das Uni-Nebenprojekt "Nebenprojekt-Uni".
 Diese Doku fasst zusammen, was bisher an Frontend und Backend umgesetzt
@@ -304,9 +304,6 @@ Security: `/api/auth/**` offen, alle anderen `/api/**` nur eingeloggt
   reicht aktuell für alle `/api/**`-Endpunkte.
 - CSRF ist auf dem API-Branch deaktiviert — für die Session-Cookie-Lösung
   vor einem echten Deployment nochmal anschauen.
-- Auf `feature/backend-api-anbindung` wurde eine `cookies.txt` (curl-
-  Session-Cookie) mitcommittet — vor dem Merge entfernen und in
-  `.gitignore` aufnehmen.
 - Tutorial nach dem Login: Inhalt noch nicht festgelegt.
 
 ---
@@ -322,6 +319,9 @@ Request rein:
   Remote-Branch danach gelöscht
 - `feature/backend-api-anbindung` — Entities, Security/Login,
   Kunden-Endpoint, Frontend-Anbindung; noch offen
+- `chore/public-release` — Vorbereitung für das öffentliche Repo
+  (XSS-Fix auf der Fehlerseite, `.gitignore`, Datenbank-Port nur lokal),
+  über **PR #2** gemergt
 
 ```bash
 git fetch --all --prune
@@ -360,8 +360,7 @@ Bisherige Commit-Historie (neueste zuerst):
 
 ## 6. Nächste Schritte
 
-1. `cookies.txt` aus `feature/backend-api-anbindung` entfernen, dann den
-   Branch per PR in `main` mergen.
+1. `feature/backend-api-anbindung` per PR in `main` mergen.
 2. Schema final abstimmen (Bestell-Status-Werte Frontend ↔ DB,
    Projekte-Tabelle).
 3. Rollen/Rechte aus `role_permission` im Backend auswerten (z. B. pro
