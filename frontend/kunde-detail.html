@@ -19,32 +19,16 @@
     <div class="panel">
       <div class="panel-header">
         <h2 id="kd-name"></h2>
-        <span class="badge" id="kd-status"></span>
       </div>
       <div class="panel-body">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
           <div>
-            <div class="field-hint" data-i18n="kunden.detail.website"></div>
-            <p><a id="kd-website" href="#" target="_blank" rel="noopener"></a></p>
-
-            <div class="field-hint" data-i18n="kunden.detail.branche"></div>
-            <p id="kd-branche"></p>
-
-            <div class="field-hint" data-i18n="kunden.detail.adresse"></div>
-            <p id="kd-adresse"></p>
-          </div>
-          <div>
-            <div class="field-hint" data-i18n="kunden.detail.ansprechpartner"></div>
-            <p id="kd-ansprechpartner"></p>
-
-            <div class="field-hint" data-i18n="kunden.detail.telefon"></div>
-            <p id="kd-telefon" class="num"></p>
-
             <div class="field-hint" data-i18n="kunden.detail.email"></div>
             <p><a id="kd-email" href="#"></a></p>
-
-            <div class="field-hint" data-i18n="kunden.detail.kundeSeit"></div>
-            <p id="kd-kundeSeit" class="num"></p>
+          </div>
+          <div>
+            <div class="field-hint" data-i18n="kunden.billingAddress"></div>
+            <p id="kd-adresse"></p>
           </div>
         </div>
       </div>
@@ -94,11 +78,6 @@
         </table>
       </div>
     </div>
-
-    <div class="panel" id="kd-notizen-panel">
-      <div class="panel-header"><h2 data-i18n="kunden.detail.notizen"></h2></div>
-      <div class="panel-body"><p id="kd-notizen" class="text-muted" style="margin:0"></p></div>
-    </div>
   </div>
 </div>
 
@@ -108,81 +87,83 @@
 <script src="js/theme.js"></script>
 <script src="js/currency.js"></script>
 <script src="js/api.js"></script>
-<script src="js/testdata.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
 (function () {
-  var STATUS_BADGE = {
-    offen: { cls: "neutral", key: "auftraege.status.offen" },
-    versand: { cls: "neutral", key: "auftraege.status.versand" },
-    abgeschlossen: { cls: "success", key: "auftraege.status.abgeschlossen" },
-    bezahlt: { cls: "success", key: "rechnungen.status.bezahlt" },
-    ueberfaellig: { cls: "danger", key: "rechnungen.status.ueberfaellig" }
+  var ORDER_STATUS_KEY = {
+    DRAFT: "auftraege.status.draft", CONFIRMED: "auftraege.status.confirmed",
+    SHIPPED: "auftraege.status.shipped", INVOICED: "auftraege.status.invoiced",
+    PAID: "auftraege.status.paid", CANCELLED: "auftraege.status.cancelled"
   };
+  var ORDER_STATUS_CLASS = {
+    DRAFT: "neutral", CONFIRMED: "neutral", SHIPPED: "neutral",
+    INVOICED: "neutral", PAID: "success", CANCELLED: "danger"
+  };
+  var INVOICE_STATUS_KEY = {
+    PAID: "rechnungen.status.bezahlt", OPEN: "rechnungen.status.offen", OVERDUE: "rechnungen.status.ueberfaellig"
+  };
+  var INVOICE_STATUS_CLASS = { PAID: "success", OPEN: "neutral", OVERDUE: "danger" };
 
-  function badge(status, overrideKey) {
-    var s = STATUS_BADGE[status] || { cls: "neutral", key: "" };
-    var key = overrideKey || s.key;
-    return '<span class="badge ' + s.cls + '" data-i18n="' + key + '"></span>';
+  function badge(keyMap, classMap, status) {
+    var cls = classMap[status] || "neutral";
+    var key = keyMap[status] || "";
+    return '<span class="badge ' + cls + '" data-i18n="' + key + '"></span>';
   }
 
-  function render() {
-    var id = new URLSearchParams(location.search).get("id");
-    var kunde = window.ERP_TESTDATA.customers.find(function (c) { return c.id === id; });
-
-    if (!kunde) {
-      document.getElementById("kunde-not-found").style.display = "";
-      window.ErpI18n.applyTranslations();
-      return;
-    }
+  function render(kunde, orders, invoices) {
     document.getElementById("kunde-content").style.display = "";
 
     document.getElementById("kd-name").textContent = kunde.name;
-    document.getElementById("kd-status").outerHTML =
-      '<span class="badge ' + (kunde.status === "aktiv" ? "success" : "neutral") + '" id="kd-status" data-i18n="' +
-      (kunde.status === "aktiv" ? "kunden.status.aktiv" : "kunden.status.inaktiv") + '"></span>';
-
-    var website = "https://" + kunde.website.replace(/^www\./, "www.");
-    document.getElementById("kd-website").textContent = kunde.website;
-    document.getElementById("kd-website").href = website;
-    document.getElementById("kd-branche").textContent = kunde.branche;
-    document.getElementById("kd-adresse").textContent = kunde.adresse;
-    document.getElementById("kd-ansprechpartner").textContent = kunde.ansprechpartner;
-    document.getElementById("kd-telefon").textContent = kunde.telefon;
     document.getElementById("kd-email").textContent = kunde.email;
     document.getElementById("kd-email").href = "mailto:" + kunde.email;
-    document.getElementById("kd-kundeSeit").textContent = kunde.kundeSeit;
+    document.getElementById("kd-adresse").textContent = kunde.billingAddress;
 
-    var kdUmsatz = document.getElementById("kd-umsatz");
-    kdUmsatz.setAttribute("data-eur", kunde.umsatzEur);
+    document.getElementById("kd-umsatz").setAttribute("data-eur", kunde.revenue);
+    document.getElementById("kd-auftraege-count").textContent = kunde.orderCount;
+    document.getElementById("kd-rechnungen-count").textContent = kunde.invoiceCount;
 
-    var orders = window.ERP_TESTDATA.orders.filter(function (o) { return o.kundeId === kunde.id; });
-    var invoices = window.ERP_TESTDATA.invoices.filter(function (r) { return r.kundeId === kunde.id; });
-
-    document.getElementById("kd-auftraege-count").textContent = orders.length;
-    document.getElementById("kd-rechnungen-count").textContent = invoices.length;
-
+    var esc = window.ErpApp.escapeHtml;
     document.getElementById("kd-auftraege-tbody").innerHTML = orders.map(function (o) {
-      return '<tr><td class="num">' + o.nummer + '</td><td class="num">' + o.datum +
-        '</td><td class="num currency" data-eur="' + o.betragEur + '">—</td><td>' + badge(o.status) + '</td></tr>';
+      return '<tr><td class="num">' + esc(o.orderNumber) + '</td><td class="num">' + esc(o.orderDate) +
+        '</td><td class="num currency" data-eur="' + esc(o.totalAmount) + '">—</td><td>' + badge(ORDER_STATUS_KEY, ORDER_STATUS_CLASS, o.status) + '</td></tr>';
     }).join("") || '<tr><td colspan="4" class="text-faint">—</td></tr>';
 
     document.getElementById("kd-rechnungen-tbody").innerHTML = invoices.map(function (r) {
-      return '<tr><td class="num">' + r.nummer + '</td><td class="num">' + r.faelligAm +
-        '</td><td class="num currency" data-eur="' + r.betragEur + '">—</td><td>' + badge(r.status) + '</td></tr>';
+      return '<tr><td class="num">' + esc(r.invoiceNumber) + '</td><td class="num">' + esc(r.dueDate) +
+        '</td><td class="num currency" data-eur="' + esc(r.amount) + '">—</td><td>' + badge(INVOICE_STATUS_KEY, INVOICE_STATUS_CLASS, r.status) + '</td></tr>';
     }).join("") || '<tr><td colspan="4" class="text-faint">—</td></tr>';
-
-    document.getElementById("kd-notizen-panel").style.display = kunde.notizen ? "" : "none";
-    document.getElementById("kd-notizen").textContent = kunde.notizen;
 
     window.ErpI18n.applyTranslations();
     window.ErpApp.refreshCurrencyDisplays();
   }
 
-  document.addEventListener("DOMContentLoaded", render);
-  document.addEventListener("erp:lang-changed", render);
-  document.addEventListener("erp:currency-changed", render);
+  function load() {
+    var id = new URLSearchParams(location.search).get("id");
+    if (!id) {
+      document.getElementById("kunde-not-found").style.display = "";
+      window.ErpI18n.applyTranslations();
+      return;
+    }
+
+    Promise.all([
+      window.ErpApi.get("/customers/" + id).then(function (res) { return res.status === 404 ? null : res.json(); }),
+      window.ErpApi.get("/customers/" + id + "/orders").then(function (res) { return res.json(); }),
+      window.ErpApi.get("/customers/" + id + "/invoices").then(function (res) { return res.json(); })
+    ]).then(function (results) {
+      var kunde = results[0], orders = results[1], invoices = results[2];
+      if (!kunde) {
+        document.getElementById("kunde-not-found").style.display = "";
+        window.ErpI18n.applyTranslations();
+        return;
+      }
+      render(kunde, orders, invoices);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", load);
+  document.addEventListener("erp:lang-changed", function () { window.ErpI18n.applyTranslations(); });
+  document.addEventListener("erp:currency-changed", function () { window.ErpApp.refreshCurrencyDisplays(); });
 })();
 </script>
 </body>

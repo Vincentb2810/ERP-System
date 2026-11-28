@@ -20,10 +20,9 @@
         <thead>
           <tr>
             <th data-i18n="kunden.col.name"></th>
-            <th data-i18n="kunden.col.ort"></th>
-            <th data-i18n="kunden.col.ansprechpartner"></th>
+            <th data-i18n="kunden.detail.email"></th>
+            <th data-i18n="kunden.billingAddress"></th>
             <th class="num" data-i18n="kunden.col.umsatz"></th>
-            <th data-i18n="kunden.col.status"></th>
           </tr>
         </thead>
         <tbody id="kunden-tbody"></tbody>
@@ -38,38 +37,42 @@
 <script src="js/theme.js"></script>
 <script src="js/currency.js"></script>
 <script src="js/api.js"></script>
-<script src="js/testdata.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
 (function () {
-  function statusBadge(status) {
-    var cls = status === "aktiv" ? "success" : "neutral";
-    var key = status === "aktiv" ? "kunden.status.aktiv" : "kunden.status.inaktiv";
-    return '<span class="badge ' + cls + '" data-i18n="' + key + '"></span>';
-  }
+  var allCustomers = [];
 
   function render(filter) {
     var tbody = document.getElementById("kunden-tbody");
     var q = (filter || "").toLowerCase();
-    var rows = window.ERP_TESTDATA.customers.filter(function (c) {
-      return !q || c.name.toLowerCase().indexOf(q) > -1 || c.ort.toLowerCase().indexOf(q) > -1;
+    var rows = allCustomers.filter(function (c) {
+      return !q || c.name.toLowerCase().indexOf(q) > -1 || c.email.toLowerCase().indexOf(q) > -1;
     });
+    var esc = window.ErpApp.escapeHtml;
     tbody.innerHTML = rows.map(function (c) {
-      return '<tr onclick="location.href=\'kunde-detail.html?id=' + c.id + '\'" style="cursor:pointer">' +
-        '<td>' + c.name + '</td>' +
-        '<td>' + c.ort + '</td>' +
-        '<td>' + c.ansprechpartner + '</td>' +
-        '<td class="num currency" data-eur="' + c.umsatzEur + '">—</td>' +
-        '<td>' + statusBadge(c.status) + '</td>' +
+      return '<tr onclick="location.href=\'kunde-detail.html?id=' + encodeURIComponent(c.id) + '\'" style="cursor:pointer">' +
+        '<td>' + esc(c.name) + '</td>' +
+        '<td>' + esc(c.email) + '</td>' +
+        '<td>' + esc(c.billingAddress) + '</td>' +
+        '<td class="num currency" data-eur="' + esc(c.revenue) + '">—</td>' +
         '</tr>';
     }).join("");
     window.ErpI18n.applyTranslations(tbody);
     window.ErpApp.refreshCurrencyDisplays(tbody);
   }
 
+  function load() {
+    window.ErpApi.get("/customers")
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        allCustomers = data;
+        render(document.getElementById("kunden-search").value);
+      });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
-    render();
+    load();
     document.getElementById("kunden-search").addEventListener("input", function (e) {
       render(e.target.value);
     });
