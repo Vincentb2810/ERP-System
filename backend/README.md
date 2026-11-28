@@ -1,19 +1,17 @@
 # Backend
 
-Spring-Boot-Anwendung (Java 21, Maven) mit PostgreSQL und Flyway.
+Spring-Boot-Anwendung (Java 21, Maven) mit Spring Security, Spring Data JPA,
+PostgreSQL und Flyway. Liefert die REST-API unter `/api` und das Frontend aus
+`../frontend` als statische Seiten.
 
 ## Starten
 
-Die Datenbank läuft per Docker Compose aus dem Projektverzeichnis:
-
 ```bash
-docker compose up -d
-cd backend
-./mvnw spring-boot:run
+./mvnw spring-boot:test-run   # ohne Docker, eingebettete PostgreSQL
+./mvnw spring-boot:run        # gegen die Docker-PostgreSQL (docker compose up -d)
 ```
 
-Das Backend ist dann unter `http://localhost:8080` erreichbar, die Datenbank
-unter `localhost:5433`.
+Die Anwendung läuft dann unter <http://localhost:8080>.
 
 ## Tests
 
@@ -21,30 +19,28 @@ unter `localhost:5433`.
 ./mvnw verify
 ```
 
-Die Tests benötigen eine laufende Datenbank (siehe oben).
+Startet eine eingebettete PostgreSQL, Docker ist nicht nötig.
 
 ## Datenbank
 
-Das Schema wird ausschließlich über Flyway-Migrationen in
-`src/main/resources/db/migration` angelegt:
+- `src/main/resources/db/migration/V1__init.sql`: Schema
+- `src/main/resources/db/demo/V2__demo_data.sql`: Demo-Daten, nur im Profil
+  `demo` (Standard). Passwort aller Demo-Benutzer: `Test1234!`
 
-- `V1__init.sql` – Tabellen für Rollen/Rechte, Benutzer, Kunden, Produkte,
-  Lager, Aufträge, Rechnungen und Zahlungen
-- `V2__seed_data.sql` – Testdaten (Passwort aller Test-User: `Test1234!`)
-
-Bereits ausgeführte Migrationen dürfen nicht mehr verändert werden, da Flyway
-sonst beim Start einen Prüfsummenfehler meldet. Änderungen am Schema kommen
-in eine neue Datei (`V3__...sql`).
+Ausgeführte Migrationen werden nicht mehr verändert, Schemaänderungen kommen in
+eine neue Datei `V3__...sql`.
 
 ## Konfiguration
 
-Die Zugangsdaten in `application.properties` sind Demo-Werte für die lokale
-Docker-Datenbank. Für andere Umgebungen lassen sie sich per
-Umgebungsvariablen überschreiben (`SPRING_DATASOURCE_URL`,
-`SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`) oder über eine
-eigene, nicht eingecheckte `application-cloud.properties` mit dem Profil
-`cloud`:
+| Datei / Variable | Zweck |
+| --- | --- |
+| `application.properties` | Verbindung zur lokalen Docker-PostgreSQL (Demo-Zugangsdaten), Flyway, Session-Cookie |
+| `application-demo.properties` | Profil `demo`: Demo-Daten laden, Frontend direkt aus `../frontend` ausliefern |
+| `SPRING_DATASOURCE_URL`, `_USERNAME`, `_PASSWORD` | Andere Datenbank verwenden |
+| `SPRING_PROFILES_ACTIVE=prod` | Beliebiges anderes Profil: ohne Demo-Daten starten |
 
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=cloud
-```
+## Aufbau
+
+Pakete nach Fachbereich (`kunde`, `bestellung`, `lager`, `rechnung`,
+`benutzer`, `dashboard`, `security`), jeweils mit Entity, Repository,
+Controller und Response-Records. Details in [docs/architektur.md](../docs/architektur.md).
