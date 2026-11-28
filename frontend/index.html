@@ -9,16 +9,6 @@
 <body data-page="dashboard" data-title-key="dashboard.title" data-sub-key="dashboard.subtitle">
 
 <div id="erp-shell-mount">
-  <div class="panel" id="tutorial-banner" style="display:none;border-color:var(--accent)">
-    <div class="panel-body" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
-      <div>
-        <h3 data-i18n="tutorial.placeholder.title" style="margin-bottom:4px"></h3>
-        <p style="margin:0" data-i18n="tutorial.placeholder.body"></p>
-      </div>
-      <button class="btn btn-ghost" id="tutorial-banner-dismiss" data-i18n="tutorial.placeholder.dismiss" style="flex:none"></button>
-    </div>
-  </div>
-
   <div class="toolbar" style="justify-content:flex-end">
     <div class="widget-picker">
       <button class="ctl-btn" id="widget-picker-btn" data-i18n="dashboard.customize"></button>
@@ -27,29 +17,30 @@
   </div>
 
   <div class="kpi-row" data-widget="kpis">
-    <div class="kpi">
+    <!-- Jede Kennzahl erscheint nur mit passendem Leserecht -->
+    <div class="kpi" data-section="orders">
       <div class="kpi-label" data-i18n="dashboard.kpi.offeneAuftraege"></div>
       <div class="kpi-value num" id="kpi-orders">—</div>
       <div class="kpi-delta" id="kpi-orders-delta"></div>
     </div>
-    <div class="kpi">
+    <div class="kpi" data-section="orders">
       <div class="kpi-label" data-i18n="dashboard.kpi.umsatzMonat"></div>
       <div class="kpi-value num currency" id="kpi-revenue" data-eur="0">—</div>
       <div class="kpi-delta" id="kpi-revenue-delta"></div>
     </div>
-    <div class="kpi">
+    <div class="kpi" data-section="invoices">
       <div class="kpi-label" data-i18n="dashboard.kpi.offeneRechnungen"></div>
       <div class="kpi-value num currency" id="kpi-invoices" data-eur="0">—</div>
       <div class="kpi-delta" id="kpi-invoices-delta"></div>
     </div>
-    <div class="kpi">
+    <div class="kpi" data-section="stock">
       <div class="kpi-label" data-i18n="dashboard.kpi.lagerwarnungen"></div>
       <div class="kpi-value num" id="kpi-stock">—</div>
-      <div class="kpi-delta down" data-i18n="dashboard.kpi.unterMindestbestand"></div>
+      <div class="kpi-delta" id="kpi-stock-delta"></div>
     </div>
   </div>
 
-  <div class="panel" data-widget="revenue">
+  <div class="panel" data-widget="revenue" data-section="orders">
     <div class="panel-header"><h2 data-i18n="dashboard.revenue.title"></h2></div>
     <div class="panel-body">
       <div id="chart-revenue"></div>
@@ -57,13 +48,13 @@
   </div>
 
   <div style="display:flex;gap:24px;flex-wrap:wrap">
-    <div class="panel" data-widget="orderStatus" style="flex:1 1 320px;max-width:460px">
+    <div class="panel" data-widget="orderStatus" data-section="orders" style="flex:1 1 320px;max-width:460px">
       <div class="panel-header"><h2 data-i18n="dashboard.orderStatus.title"></h2></div>
       <div class="panel-body">
         <div id="chart-order-status"></div>
       </div>
     </div>
-    <div class="panel" data-widget="invoiceStatus" style="flex:1 1 320px;max-width:460px">
+    <div class="panel" data-widget="invoiceStatus" data-section="invoices" style="flex:1 1 320px;max-width:460px">
       <div class="panel-header"><h2 data-i18n="dashboard.invoiceStatus.title"></h2></div>
       <div class="panel-body">
         <div id="chart-invoice-status"></div>
@@ -71,44 +62,23 @@
     </div>
   </div>
 
-  <div class="panel" data-widget="activity">
-    <div class="panel-header"><h2 data-i18n="dashboard.activity.title"></h2></div>
+  <div class="panel" data-widget="recentOrders" data-section="recentOrders">
+    <div class="panel-header">
+      <h2 data-i18n="dashboard.recentOrders.title"></h2>
+      <a href="auftraege.html" class="text-muted" style="font-size:13px" data-i18n="dashboard.recentOrders.all"></a>
+    </div>
     <div class="panel-body flush">
       <table class="ledger">
         <thead>
           <tr>
-            <th data-i18n="dashboard.activity.col.zeit"></th>
-            <th data-i18n="dashboard.activity.col.ereignis"></th>
-            <th data-i18n="dashboard.activity.col.kunde"></th>
-            <th class="num" data-i18n="dashboard.activity.col.betrag"></th>
+            <th data-i18n="auftraege.col.nummer"></th>
+            <th data-i18n="auftraege.col.datum"></th>
+            <th data-i18n="auftraege.col.kunde"></th>
+            <th class="num" data-i18n="auftraege.col.betrag"></th>
+            <th data-i18n="auftraege.col.status"></th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td class="num">09:41</td>
-            <td><span data-i18n="dashboard.activity.rechnungErstellt"></span> — RE-2026-0113</td>
-            <td>Testkunde 3</td>
-            <td class="num currency" data-eur="1840">—</td>
-          </tr>
-          <tr>
-            <td class="num">08:55</td>
-            <td><span data-i18n="dashboard.activity.auftragAbgeschlossen"></span> — AU-2026-0287</td>
-            <td>Testkunde 1</td>
-            <td class="num currency" data-eur="3620">—</td>
-          </tr>
-          <tr>
-            <td class="num">08:12</td>
-            <td><span data-i18n="dashboard.activity.zahlungseingang"></span> — RE-2026-0105</td>
-            <td>Testkunde 1</td>
-            <td class="num currency" data-eur="3620">—</td>
-          </tr>
-          <tr>
-            <td class="num" data-i18n="dashboard.activity.gestern"></td>
-            <td><span data-i18n="dashboard.activity.auftragAngelegt"></span> — AU-2026-0288</td>
-            <td>Testkunde 3</td>
-            <td class="num currency" data-eur="1180">—</td>
-          </tr>
-        </tbody>
+        <tbody id="recent-orders-tbody"></tbody>
       </table>
     </div>
   </div>
@@ -120,35 +90,38 @@
 <script src="js/theme.js"></script>
 <script src="js/currency.js"></script>
 <script src="js/api.js"></script>
-<script src="js/testdata.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
 (function () {
-  var WIDGETS = ["kpis", "revenue", "orderStatus", "invoiceStatus", "activity"];
+  var WIDGETS = ["kpis", "revenue", "orderStatus", "invoiceStatus", "recentOrders"];
   var WIDGET_KEY = "erp.dashboard.widgets";
+  var data = null; // Antwort von /api/dashboard
 
   function getWidgetPrefs() {
     try {
       var stored = JSON.parse(localStorage.getItem(WIDGET_KEY) || "null");
       if (stored) return stored;
     } catch (e) {}
-    var defaults = {};
-    WIDGETS.forEach(function (w) { defaults[w] = true; });
-    return defaults;
+    return {};
   }
 
   function setWidgetPrefs(prefs) {
-    localStorage.setItem(WIDGET_KEY, JSON.stringify(prefs));
+    try { localStorage.setItem(WIDGET_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
 
-  function applyWidgetVisibility() {
+  // Sichtbar ist ein Bereich, wenn der Benutzer die Daten sehen darf
+  // (Abschnitt nicht null) und ihn nicht selbst ausgeblendet hat.
+  function applyVisibility() {
     var prefs = getWidgetPrefs();
+    document.querySelectorAll("[data-section]").forEach(function (el) {
+      el.style.display = data && data[el.getAttribute("data-section")] ? "" : "none";
+    });
     WIDGETS.forEach(function (w) {
-      document.querySelectorAll('[data-widget="' + w + '"]').forEach(function (el) {
-        el.style.display = prefs[w] === false ? "none" : "";
-      });
+      if (prefs[w] === false) {
+        document.querySelectorAll('[data-widget="' + w + '"]').forEach(function (el) { el.style.display = "none"; });
+      }
     });
   }
 
@@ -157,7 +130,8 @@
     var menu = document.getElementById("widget-picker-menu");
     menu.innerHTML = WIDGETS.map(function (w) {
       var checked = prefs[w] !== false ? "checked" : "";
-      return '<label class="widget-picker-item"><input type="checkbox" data-widget-toggle="' + w + '" ' + checked + '> <span data-i18n="dashboard.widget.' + w + '"></span></label>';
+      return '<label class="widget-picker-item"><input type="checkbox" data-widget-toggle="' + w + '" ' + checked +
+        '> <span data-i18n="dashboard.widget.' + w + '"></span></label>';
     }).join("");
     window.ErpI18n.applyTranslations(menu);
     menu.querySelectorAll("[data-widget-toggle]").forEach(function (cb) {
@@ -165,111 +139,115 @@
         var p = getWidgetPrefs();
         p[cb.getAttribute("data-widget-toggle")] = cb.checked;
         setWidgetPrefs(p);
-        applyWidgetVisibility();
+        applyVisibility();
+        renderCharts();
       });
     });
-  }
-
-  function locale() {
-    return window.ErpI18n.getLang() === "en" ? "en-GB" : "de-DE";
   }
 
   // "2026-10" -> "Okt." / "Oct"
   function monthLabel(yearMonth) {
     var parts = yearMonth.split("-");
     var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, 1));
-    return new Intl.DateTimeFormat(locale(), { month: "short", timeZone: "UTC" }).format(date);
+    return new Intl.DateTimeFormat(window.ErpApp.locale(), { month: "short", timeZone: "UTC" }).format(date);
   }
 
-  function setDelta(el, text, direction) {
+  function setDelta(id, text, direction) {
+    var el = document.getElementById(id);
     el.textContent = text;
     el.classList.toggle("up", direction === "up");
     el.classList.toggle("down", direction === "down");
   }
 
   function renderKpis() {
-    var data = window.ERP_TESTDATA;
     var t = window.ErpI18n.t;
 
-    var openOrders = data.orders.filter(function (o) { return o.status !== "abgeschlossen"; });
-    var inShipping = openOrders.filter(function (o) { return o.status === "versand"; }).length;
-    document.getElementById("kpi-orders").textContent = openOrders.length;
-    setDelta(document.getElementById("kpi-orders-delta"),
-      t("dashboard.kpi.imVersand").replace("{n}", inShipping), null);
+    if (data.orders) {
+      document.getElementById("kpi-orders").textContent = data.orders.openCount;
+      setDelta("kpi-orders-delta", t("dashboard.kpi.imVersand").replace("{n}", data.orders.shippedCount), null);
 
-    var history = data.revenueHistory;
-    var current = history[history.length - 1].betragEur;
-    var previous = history[history.length - 2].betragEur;
-    var change = (current - previous) / previous;
-    document.getElementById("kpi-revenue").setAttribute("data-eur", current);
-    var pct = new Intl.NumberFormat(locale(), {
-      style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero"
-    }).format(change);
-    setDelta(document.getElementById("kpi-revenue-delta"),
-      t("dashboard.kpi.vormonat").replace("{p}", pct), change >= 0 ? "up" : "down");
+      var months = data.orders.revenueByMonth;
+      if (months.length > 0) {
+        var current = Number(months[months.length - 1].amount);
+        var previous = months.length > 1 ? Number(months[months.length - 2].amount) : 0;
+        document.getElementById("kpi-revenue").setAttribute("data-eur", current);
+        if (previous > 0) {
+          var change = (current - previous) / previous;
+          var pct = new Intl.NumberFormat(window.ErpApp.locale(), {
+            style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero"
+          }).format(change);
+          setDelta("kpi-revenue-delta", t("dashboard.kpi.vormonat").replace("{p}", pct), change >= 0 ? "up" : "down");
+        }
+      }
+    }
 
-    var unpaid = data.invoices.filter(function (r) { return r.status !== "bezahlt"; });
-    var overdue = unpaid.filter(function (r) { return r.status === "ueberfaellig"; }).length;
-    var unpaidSum = unpaid.reduce(function (sum, r) { return sum + r.betragEur; }, 0);
-    document.getElementById("kpi-invoices").setAttribute("data-eur", unpaidSum);
-    setDelta(document.getElementById("kpi-invoices-delta"),
-      t("dashboard.kpi.ueberfaellig").replace("{n}", overdue), overdue > 0 ? "down" : null);
+    if (data.invoices) {
+      document.getElementById("kpi-invoices").setAttribute("data-eur", data.invoices.openAmount);
+      setDelta("kpi-invoices-delta", t("dashboard.kpi.ueberfaellig").replace("{n}", data.invoices.overdueCount),
+        data.invoices.overdueCount > 0 ? "down" : null);
+    }
 
-    document.getElementById("kpi-stock").textContent = data.products.filter(function (p) {
-      return p.bestand < p.mindestbestand;
-    }).length;
+    if (data.stock) {
+      document.getElementById("kpi-stock").textContent = data.stock.lowStockCount + data.stock.outOfStockCount;
+      setDelta("kpi-stock-delta", t("dashboard.kpi.ausverkauft").replace("{n}", data.stock.outOfStockCount),
+        data.stock.outOfStockCount > 0 ? "down" : null);
+    }
 
     window.ErpApp.refreshCurrencyDisplays();
   }
 
+  function donutSegments(type, counts, colors) {
+    return Object.keys(colors).map(function (status) {
+      return { label: window.ErpI18n.t("status." + type + "." + status), value: counts[status] || 0, color: colors[status] };
+    });
+  }
+
   function renderCharts() {
-    var data = window.ERP_TESTDATA;
+    if (!data) return;
+    if (data.orders) {
+      var months = data.orders.revenueByMonth;
+      window.ErpCharts.renderBarChart(document.getElementById("chart-revenue"), {
+        labels: months.map(function (m) { return monthLabel(m.month); }),
+        values: months.map(function (m) { return Number(m.amount); }),
+        formatTitle: function (v) { return window.ErpCurrency.format(v); }
+      });
+      window.ErpCharts.renderDonutChart(document.getElementById("chart-order-status"), {
+        segments: donutSegments("order", data.orders.statusCounts, {
+          DRAFT: "var(--rule-strong)", CONFIRMED: "var(--ink-faint)", SHIPPED: "var(--accent)",
+          INVOICED: "var(--warning)", PAID: "var(--success)", CANCELLED: "var(--danger)"
+        })
+      });
+    }
+    if (data.invoices) {
+      window.ErpCharts.renderDonutChart(document.getElementById("chart-invoice-status"), {
+        segments: donutSegments("invoice", data.invoices.statusCounts, {
+          OPEN: "var(--ink-faint)", PARTIALLY_PAID: "var(--warning)", PAID: "var(--success)", OVERDUE: "var(--danger)"
+        })
+      });
+    }
+  }
 
-    window.ErpCharts.renderBarChart(document.getElementById("chart-revenue"), {
-      labels: data.revenueHistory.map(function (r) { return monthLabel(r.monat); }),
-      values: data.revenueHistory.map(function (r) { return r.betragEur; }),
-      formatTitle: function (v) { return window.ErpCurrency.format(v); }
-    });
-
-    var orderCounts = { offen: 0, versand: 0, abgeschlossen: 0 };
-    data.orders.forEach(function (o) { orderCounts[o.status] = (orderCounts[o.status] || 0) + 1; });
-    window.ErpCharts.renderDonutChart(document.getElementById("chart-order-status"), {
-      segments: [
-        { label: window.ErpI18n.t("auftraege.status.offen"), value: orderCounts.offen, color: "var(--ink-faint)" },
-        { label: window.ErpI18n.t("auftraege.status.versand"), value: orderCounts.versand, color: "var(--accent)" },
-        { label: window.ErpI18n.t("auftraege.status.abgeschlossen"), value: orderCounts.abgeschlossen, color: "var(--success)" }
-      ]
-    });
-
-    var invoiceCounts = { offen: 0, bezahlt: 0, ueberfaellig: 0 };
-    data.invoices.forEach(function (r) { invoiceCounts[r.status] = (invoiceCounts[r.status] || 0) + 1; });
-    window.ErpCharts.renderDonutChart(document.getElementById("chart-invoice-status"), {
-      segments: [
-        { label: window.ErpI18n.t("rechnungen.status.offen"), value: invoiceCounts.offen, color: "var(--ink-faint)" },
-        { label: window.ErpI18n.t("rechnungen.status.bezahlt"), value: invoiceCounts.bezahlt, color: "var(--success)" },
-        { label: window.ErpI18n.t("rechnungen.status.ueberfaellig"), value: invoiceCounts.ueberfaellig, color: "var(--danger)" }
-      ]
+  function renderRecentOrders() {
+    if (!data.recentOrders) return;
+    var app = window.ErpApp, esc = app.escapeHtml;
+    app.fillTable(document.getElementById("recent-orders-tbody"), data.recentOrders, 5, function (o) {
+      return '<tr><td class="num">' + esc(o.orderNumber) + '</td><td class="tab">' + esc(app.formatDate(o.orderDate)) +
+        '</td><td>' + esc(o.customerName) + '</td><td class="num">' + app.money(o.totalAmount) +
+        '</td><td>' + app.badge("order", o.status) + '</td></tr>';
     });
   }
 
-  function showBannerIfTutorial() {
-    var auth = window.ErpShell ? window.ErpShell.getAuth() : null;
-    var banner = document.getElementById("tutorial-banner");
-    if (banner && auth && auth.tutorial) banner.style.display = "";
-  }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    showBannerIfTutorial();
-
-    var dismiss = document.getElementById("tutorial-banner-dismiss");
-    if (dismiss) dismiss.addEventListener("click", function () {
-      document.getElementById("tutorial-banner").style.display = "none";
-    });
-
-    applyWidgetVisibility();
-    buildWidgetPickerMenu();
+  function renderAll() {
+    if (!data) return;
+    applyVisibility();
     renderKpis();
     renderCharts();
+    renderRecentOrders();
+  }
+
+  window.ErpShell.ready.then(function () {
+    applyVisibility(); // bis die Daten da sind, alle Bereiche ausblenden
+    buildWidgetPickerMenu();
 
     var pickerBtn = document.getElementById("widget-picker-btn");
     var pickerMenu = document.getElementById("widget-picker-menu");
@@ -280,15 +258,20 @@
     document.addEventListener("click", function (e) {
       if (!pickerMenu.contains(e.target) && e.target !== pickerBtn) pickerMenu.classList.remove("open");
     });
+
+    return window.ErpApi.getJson("/dashboard");
+  }).then(function (result) {
+    data = result;
+    renderAll();
   });
 
-  document.addEventListener("erp:lang-changed", function () { renderKpis(); renderCharts(); });
-  document.addEventListener("erp:currency-changed", function () { renderKpis(); renderCharts(); });
+  document.addEventListener("erp:lang-changed", function () { buildWidgetPickerMenu(); renderAll(); });
+  document.addEventListener("erp:currency-changed", renderAll);
 
   // Die Breite des Balkendiagramms hängt vom Container ab, daher nach dem
   // Ein-/Ausklappen der Sidebar und bei Größenänderung neu zeichnen.
   document.addEventListener("erp:sidebar-toggled", function () {
-    setTimeout(renderCharts, 170); // nach dem CSS-Transition der Sidebar-Breite
+    setTimeout(renderCharts, 170); // nach der CSS-Transition der Sidebar-Breite
   });
 
   var resizeTimer;

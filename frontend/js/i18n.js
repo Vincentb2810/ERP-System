@@ -1,6 +1,6 @@
 // Sprachumschaltung DE/EN.
 // Übersetzungen liegen als reine JS-Objekte in locales-de.js / locales-en.js,
-// damit alles auch per Doppelklick (file://) funktioniert, ohne fetch().
+// damit sie ohne zusätzlichen Request sofort verfügbar sind.
 (function () {
   "use strict";
 

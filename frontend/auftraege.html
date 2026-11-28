@@ -3,28 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aufträge · ERP</title>
+<title>Aufträge · Mini-ERP</title>
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body data-page="auftraege" data-title-key="auftraege.title" data-sub-key="auftraege.subtitle">
 
 <div id="erp-shell-mount">
   <div class="panel">
-    <div class="panel-header" style="justify-content:flex-end">
-      <button class="btn btn-ghost" data-i18n="auftraege.new" data-i18n-title="common.demoDisabled" disabled></button>
-    </div>
     <div class="panel-body flush">
       <table class="ledger">
         <thead>
           <tr>
             <th data-i18n="auftraege.col.nummer"></th>
-            <th data-i18n="auftraege.col.kunde"></th>
             <th data-i18n="auftraege.col.datum"></th>
+            <th data-i18n="auftraege.col.kunde"></th>
             <th class="num" data-i18n="auftraege.col.betrag"></th>
             <th data-i18n="auftraege.col.status"></th>
           </tr>
         </thead>
         <tbody id="auftraege-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="auftrag-detail" style="display:none">
+    <div class="panel-header">
+      <h2><span data-i18n="auftraege.detail.title"></span> <span id="ad-nummer" class="num"></span></h2>
+      <span class="text-muted" style="font-size:13px" id="ad-meta"></span>
+    </div>
+    <div class="panel-body flush">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th data-i18n="auftraege.pos.artikel"></th>
+            <th data-i18n="auftraege.pos.produkt"></th>
+            <th class="num" data-i18n="auftraege.pos.menge"></th>
+            <th class="num" data-i18n="auftraege.pos.einzelpreis"></th>
+            <th class="num" data-i18n="auftraege.pos.summe"></th>
+          </tr>
+        </thead>
+        <tbody id="ad-positionen"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" data-i18n="auftraege.pos.gesamt"></td>
+            <td class="num" id="ad-gesamt"></td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   </div>
@@ -36,36 +60,64 @@
 <script src="js/theme.js"></script>
 <script src="js/currency.js"></script>
 <script src="js/api.js"></script>
-<script src="js/testdata.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
 (function () {
-  var STATUS = {
-    offen: { cls: "neutral", key: "auftraege.status.offen" },
-    versand: { cls: "neutral", key: "auftraege.status.versand" },
-    abgeschlossen: { cls: "success", key: "auftraege.status.abgeschlossen" }
-  };
-  function customerName(id) {
-    var c = window.ERP_TESTDATA.customers.find(function (x) { return x.id === id; });
-    return c ? c.name : id;
+  var orders = [];
+  var detail = null;
+
+  function renderList() {
+    var app = window.ErpApp, esc = app.escapeHtml;
+    app.fillTable(document.getElementById("auftraege-tbody"), orders, 5, function (o) {
+      var selected = detail && detail.id === o.id ? " selected" : "";
+      return '<tr class="clickable' + selected + '" data-id="' + esc(o.id) + '">' +
+        '<td class=\"tab\">' + esc(o.orderNumber) + '</td>' +
+        '<td class=\"tab\">' + esc(app.formatDate(o.orderDate)) + '</td>' +
+        '<td>' + esc(o.customerName) + '</td>' +
+        '<td class="num">' + app.money(o.totalAmount) + '</td>' +
+        '<td>' + app.badge("order", o.status) + '</td></tr>';
+    });
   }
+
+  // Positionen des ausgewählten Auftrags unter der Liste anzeigen
+  function renderDetail() {
+    var panel = document.getElementById("auftrag-detail");
+    if (!detail) { panel.style.display = "none"; return; }
+    var app = window.ErpApp, esc = app.escapeHtml, t = window.ErpI18n.t;
+
+    panel.style.display = "";
+    document.getElementById("ad-nummer").textContent = detail.orderNumber;
+    document.getElementById("ad-meta").textContent = detail.customerName + " · " +
+      app.formatDate(detail.orderDate) + " · " + t("auftraege.detail.angelegtVon") + " " + detail.createdBy;
+    app.fillTable(document.getElementById("ad-positionen"), detail.positions, 5, function (p) {
+      return '<tr><td class="tab">' + esc(p.articleNumber) + '</td><td>' + esc(p.productName) +
+        '</td><td class="num">' + esc(p.quantity) + '</td><td class="num">' + app.money(p.unitPrice) +
+        '</td><td class="num">' + app.money(p.lineTotal) + '</td></tr>';
+    });
+    document.getElementById("ad-gesamt").innerHTML = app.money(detail.totalAmount);
+    window.ErpI18n.applyTranslations(panel);
+    app.refreshCurrencyDisplays(panel);
+  }
+
   function render() {
-    var tbody = document.getElementById("auftraege-tbody");
-    tbody.innerHTML = window.ERP_TESTDATA.orders.map(function (o) {
-      var s = STATUS[o.status];
-      return '<tr onclick="location.href=\'kunde-detail.html?id=' + o.kundeId + '\'" style="cursor:pointer">' +
-        '<td class="num">' + o.nummer + '</td>' +
-        '<td>' + customerName(o.kundeId) + '</td>' +
-        '<td class="num">' + o.datum + '</td>' +
-        '<td class="num currency" data-eur="' + o.betragEur + '">—</td>' +
-        '<td><span class="badge ' + s.cls + '" data-i18n="' + s.key + '"></span></td>' +
-        '</tr>';
-    }).join("");
-    window.ErpI18n.applyTranslations(tbody);
-    window.ErpApp.refreshCurrencyDisplays(tbody);
+    renderList();
+    renderDetail();
   }
-  document.addEventListener("DOMContentLoaded", render);
+
+  window.ErpShell.ready.then(function () {
+    document.getElementById("auftraege-tbody").addEventListener("click", function (e) {
+      var row = e.target.closest("tr[data-id]");
+      if (!row) return;
+      window.ErpApi.getJson("/orders/" + encodeURIComponent(row.getAttribute("data-id"))).then(function (data) {
+        detail = data;
+        render();
+        document.getElementById("auftrag-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+    return window.ErpApi.getJson("/orders");
+  }).then(function (data) { orders = data; render(); });
+
   document.addEventListener("erp:lang-changed", render);
   document.addEventListener("erp:currency-changed", render);
 })();

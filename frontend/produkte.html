@@ -3,24 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Produkte & Lager · ERP</title>
+<title>Produkte & Lager · Mini-ERP</title>
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body data-page="produkte" data-title-key="produkte.title" data-sub-key="produkte.subtitle">
 
 <div id="erp-shell-mount">
   <div class="panel">
-    <div class="panel-header" style="justify-content:flex-end">
-      <button class="btn btn-ghost" data-i18n="produkte.new" data-i18n-title="common.demoDisabled" disabled></button>
-    </div>
     <div class="panel-body flush">
       <table class="ledger">
         <thead>
           <tr>
-            <th data-i18n="produkte.col.name"></th>
             <th data-i18n="produkte.col.sku"></th>
-            <th class="num" data-i18n="produkte.col.bestand"></th>
+            <th data-i18n="produkte.col.name"></th>
             <th class="num" data-i18n="produkte.col.preis"></th>
+            <th class="num" data-i18n="produkte.col.bestand"></th>
             <th data-i18n="produkte.col.status"></th>
           </tr>
         </thead>
@@ -36,29 +33,25 @@
 <script src="js/theme.js"></script>
 <script src="js/currency.js"></script>
 <script src="js/api.js"></script>
-<script src="js/testdata.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
 (function () {
+  var products = [];
+
   function render() {
-    var tbody = document.getElementById("produkte-tbody");
-    tbody.innerHTML = window.ERP_TESTDATA.products.map(function (p) {
-      var low = p.bestand < p.mindestbestand;
-      var badge = '<span class="badge ' + (low ? "danger" : "success") + '" data-i18n="' +
-        (low ? "produkte.status.niedrig" : "produkte.status.ok") + '"></span>';
-      return '<tr>' +
-        '<td>' + p.name + '</td>' +
-        '<td class="num">' + p.sku + '</td>' +
-        '<td class="num">' + p.bestand + '</td>' +
-        '<td class="num currency" data-eur="' + p.preisEur + '">—</td>' +
-        '<td>' + badge + '</td>' +
-        '</tr>';
-    }).join("");
-    window.ErpI18n.applyTranslations(tbody);
-    window.ErpApp.refreshCurrencyDisplays(tbody);
+    var app = window.ErpApp, esc = app.escapeHtml;
+    app.fillTable(document.getElementById("produkte-tbody"), products, 5, function (p) {
+      return '<tr><td class="tab">' + esc(p.articleNumber) + '</td><td>' + esc(p.name) +
+        '</td><td class="num">' + app.money(p.netPrice) + '</td><td class="num">' + esc(p.stockQuantity) +
+        '</td><td>' + app.badge("stock", p.stockStatus) + '</td></tr>';
+    });
   }
-  document.addEventListener("DOMContentLoaded", render);
+
+  window.ErpShell.ready
+    .then(function () { return window.ErpApi.getJson("/products"); })
+    .then(function (data) { products = data; render(); });
+
   document.addEventListener("erp:lang-changed", render);
   document.addEventListener("erp:currency-changed", render);
 })();

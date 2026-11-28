@@ -12,7 +12,7 @@
   <a href="kunden.html" class="text-muted" style="display:inline-block;margin-bottom:16px;font-size:13px" data-i18n="kunden.detail.back"></a>
 
   <div id="kunde-not-found" style="display:none">
-    <p data-i18n="error.404.body"></p>
+    <p data-i18n="kunden.detail.notFound"></p>
   </div>
 
   <div id="kunde-content" style="display:none">
@@ -91,79 +91,55 @@
 <script src="js/app.js"></script>
 <script>
 (function () {
-  var ORDER_STATUS_KEY = {
-    DRAFT: "auftraege.status.draft", CONFIRMED: "auftraege.status.confirmed",
-    SHIPPED: "auftraege.status.shipped", INVOICED: "auftraege.status.invoiced",
-    PAID: "auftraege.status.paid", CANCELLED: "auftraege.status.cancelled"
-  };
-  var ORDER_STATUS_CLASS = {
-    DRAFT: "neutral", CONFIRMED: "neutral", SHIPPED: "neutral",
-    INVOICED: "neutral", PAID: "success", CANCELLED: "danger"
-  };
-  var INVOICE_STATUS_KEY = {
-    PAID: "rechnungen.status.bezahlt", OPEN: "rechnungen.status.offen", OVERDUE: "rechnungen.status.ueberfaellig"
-  };
-  var INVOICE_STATUS_CLASS = { PAID: "success", OPEN: "neutral", OVERDUE: "danger" };
+  var state = null; // { kunde, orders, invoices }
 
-  function badge(keyMap, classMap, status) {
-    var cls = classMap[status] || "neutral";
-    var key = keyMap[status] || "";
-    return '<span class="badge ' + cls + '" data-i18n="' + key + '"></span>';
-  }
+  function render() {
+    if (!state) return;
+    var app = window.ErpApp, esc = app.escapeHtml;
+    var kunde = state.kunde;
 
-  function render(kunde, orders, invoices) {
     document.getElementById("kunde-content").style.display = "";
-
     document.getElementById("kd-name").textContent = kunde.name;
     document.getElementById("kd-email").textContent = kunde.email;
     document.getElementById("kd-email").href = "mailto:" + kunde.email;
     document.getElementById("kd-adresse").textContent = kunde.billingAddress;
-
     document.getElementById("kd-umsatz").setAttribute("data-eur", kunde.revenue);
     document.getElementById("kd-auftraege-count").textContent = kunde.orderCount;
     document.getElementById("kd-rechnungen-count").textContent = kunde.invoiceCount;
 
-    var esc = window.ErpApp.escapeHtml;
-    document.getElementById("kd-auftraege-tbody").innerHTML = orders.map(function (o) {
-      return '<tr><td class="num">' + esc(o.orderNumber) + '</td><td class="num">' + esc(o.orderDate) +
-        '</td><td class="num currency" data-eur="' + esc(o.totalAmount) + '">—</td><td>' + badge(ORDER_STATUS_KEY, ORDER_STATUS_CLASS, o.status) + '</td></tr>';
-    }).join("") || '<tr><td colspan="4" class="text-faint">—</td></tr>';
-
-    document.getElementById("kd-rechnungen-tbody").innerHTML = invoices.map(function (r) {
-      return '<tr><td class="num">' + esc(r.invoiceNumber) + '</td><td class="num">' + esc(r.dueDate) +
-        '</td><td class="num currency" data-eur="' + esc(r.amount) + '">—</td><td>' + badge(INVOICE_STATUS_KEY, INVOICE_STATUS_CLASS, r.status) + '</td></tr>';
-    }).join("") || '<tr><td colspan="4" class="text-faint">—</td></tr>';
-
-    window.ErpI18n.applyTranslations();
-    window.ErpApp.refreshCurrencyDisplays();
-  }
-
-  function load() {
-    var id = new URLSearchParams(location.search).get("id");
-    if (!id) {
-      document.getElementById("kunde-not-found").style.display = "";
-      window.ErpI18n.applyTranslations();
-      return;
-    }
-
-    Promise.all([
-      window.ErpApi.get("/customers/" + id).then(function (res) { return res.status === 404 ? null : res.json(); }),
-      window.ErpApi.get("/customers/" + id + "/orders").then(function (res) { return res.json(); }),
-      window.ErpApi.get("/customers/" + id + "/invoices").then(function (res) { return res.json(); })
-    ]).then(function (results) {
-      var kunde = results[0], orders = results[1], invoices = results[2];
-      if (!kunde) {
-        document.getElementById("kunde-not-found").style.display = "";
-        window.ErpI18n.applyTranslations();
-        return;
-      }
-      render(kunde, orders, invoices);
+    app.fillTable(document.getElementById("kd-auftraege-tbody"), state.orders, 4, function (o) {
+      return '<tr><td class="num">' + esc(o.orderNumber) + '</td><td class="tab">' + esc(app.formatDate(o.orderDate)) +
+        '</td><td class="num">' + app.money(o.totalAmount) + '</td><td>' + app.badge("order", o.status) + '</td></tr>';
     });
+    app.fillTable(document.getElementById("kd-rechnungen-tbody"), state.invoices, 4, function (r) {
+      return '<tr><td class="num">' + esc(r.invoiceNumber) + '</td><td class="tab">' + esc(app.formatDate(r.dueDate)) +
+        '</td><td class="num">' + app.money(r.amount) + '</td><td>' + app.badge("invoice", r.status) + '</td></tr>';
+    });
+    app.refreshCurrencyDisplays();
   }
 
-  document.addEventListener("DOMContentLoaded", load);
-  document.addEventListener("erp:lang-changed", function () { window.ErpI18n.applyTranslations(); });
-  document.addEventListener("erp:currency-changed", function () { window.ErpApp.refreshCurrencyDisplays(); });
+  function notFound() {
+    document.getElementById("kunde-not-found").style.display = "";
+  }
+
+  window.ErpShell.ready.then(function () {
+    var id = new URLSearchParams(location.search).get("id");
+    if (!/^\d+$/.test(id || "")) return notFound();
+
+    var api = window.ErpApi;
+    return Promise.all([
+      api.getJson("/customers/" + id),
+      api.getJson("/customers/" + id + "/orders"),
+      api.getJson("/customers/" + id + "/invoices")
+    ]).then(function (r) {
+      if (!r[0]) return notFound();
+      state = { kunde: r[0], orders: r[1], invoices: r[2] };
+      render();
+    });
+  });
+
+  document.addEventListener("erp:lang-changed", render);
+  document.addEventListener("erp:currency-changed", render);
 })();
 </script>
 </body>

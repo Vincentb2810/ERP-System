@@ -1,65 +1,47 @@
-// App-Shell: Sidebar, Einstellungen, Login-Guard.
-// Wird auf jeder ERP-Seite (außer login.html / error.html) eingebunden.
-// Das Markup wird per JS erzeugt statt per fetch() geladen, weil fetch()
-// unter file:// nicht funktioniert.
+// App-Shell: Sidebar, Einstellungen und Anmeldeprüfung für alle ERP-Seiten
+// (außer login.html und den Fehlerseiten).
+//
+// Beim Laden fragt die Shell /api/auth/me ab. Ohne gültige Session geht es zur
+// Anmeldung, sonst wird die Sidebar passend zu den Rechten des Benutzers
+// aufgebaut. Seiten warten mit ErpShell.ready.then(...) auf den Benutzer.
 (function () {
   "use strict";
 
-  var AUTH_KEY = "erp.auth"; // { company, email, tutorial }
   var COLLAPSE_KEY = "erp.sidebar.collapsed";
 
+  // permission: nötiges Recht, damit der Menüpunkt erscheint
   var NAV = [
     { id: "dashboard", href: "index.html", labelKey: "nav.dashboard", shortKey: "nav.short.dashboard" },
-    { id: "kunden", href: "kunden.html", labelKey: "nav.kunden", shortKey: "nav.short.kunden" },
-    { id: "produkte", href: "produkte.html", labelKey: "nav.produkte", shortKey: "nav.short.produkte" },
-    { id: "projekte", href: "projekte.html", labelKey: "nav.projekte", shortKey: "nav.short.projekte" },
-    { id: "auftraege", href: "auftraege.html", labelKey: "nav.auftraege", shortKey: "nav.short.auftraege" },
-    { id: "rechnungen", href: "rechnungen.html", labelKey: "nav.rechnungen", shortKey: "nav.short.rechnungen" },
-    { id: "benutzer", href: "benutzer.html", labelKey: "nav.benutzer", shortKey: "nav.short.benutzer" }
+    { id: "kunden", href: "kunden.html", labelKey: "nav.kunden", shortKey: "nav.short.kunden", permission: "CUSTOMER_READ" },
+    { id: "produkte", href: "produkte.html", labelKey: "nav.produkte", shortKey: "nav.short.produkte", permission: "PRODUCT_READ" },
+    { id: "auftraege", href: "auftraege.html", labelKey: "nav.auftraege", shortKey: "nav.short.auftraege", permission: "ORDER_READ" },
+    { id: "rechnungen", href: "rechnungen.html", labelKey: "nav.rechnungen", shortKey: "nav.short.rechnungen", permission: "INVOICE_READ" },
+    { id: "benutzer", href: "benutzer.html", labelKey: "nav.benutzer", shortKey: "nav.short.benutzer", permission: "USER_MANAGE" }
   ];
 
+  var currentUser = null;
+  var resolveReady;
+  var ready = new Promise(function (resolve) { resolveReady = resolve; });
+
   function getCollapsed() {
-    return localStorage.getItem(COLLAPSE_KEY) === "1";
+    try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch (e) { return false; }
   }
 
   function setCollapsed(val) {
-    localStorage.setItem(COLLAPSE_KEY, val ? "1" : "0");
+    try { localStorage.setItem(COLLAPSE_KEY, val ? "1" : "0"); } catch (e) {}
   }
 
-  function getAuth() {
-    try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch (e) { return null; }
-  }
-
-  function requireAuth() {
-    var page = document.body.getAttribute("data-page");
-    if (page === "login" || page === "error") return;
-    if (!getAuth()) {
-      location.href = "login.html";
-    }
+  function can(permission) {
+    return !permission || (currentUser && currentUser.permissions.indexOf(permission) > -1);
   }
 
   function logout() {
-    fetch(window.ErpApi.BASE_URL + "/auth/logout", { method: "POST", credentials: "include" })
-      .finally(function () {
-        localStorage.removeItem(AUTH_KEY);
-        location.href = "login.html";
-      });
-  }
-
-  function verifySessionInBackground() {
-    fetch(window.ErpApi.BASE_URL + "/auth/me", { credentials: "include" })
-      .then(function (res) {
-        if (!res.ok) {
-          localStorage.removeItem(AUTH_KEY);
-          location.href = "login.html";
-        }
-      })
-      .catch(function () {});
+    window.ErpApi.postForm("/auth/logout", {}, { allowUnauthorized: true })
+      .finally(function () { location.href = "login.html"; });
   }
 
   function buildSidebar() {
     var activePage = document.body.getAttribute("data-page");
-    var auth = getAuth();
     var collapsed = getCollapsed();
 
     var html = '<nav class="sidebar' + (collapsed ? ' collapsed' : '') + '" id="erp-sidebar" aria-label="Hauptnavigation">';
@@ -70,7 +52,7 @@
     html += '</div>';
 
     html += '<div class="nav">';
-    NAV.forEach(function (item) {
+    NAV.filter(function (item) { return can(item.permission); }).forEach(function (item) {
       var active = item.id === activePage ? " navlink-active" : "";
       html += '<a class="navlink' + active + '" href="' + item.href + '" data-i18n-title="' + item.labelKey + '">' +
         '<span class="navlink-short" data-i18n="' + item.shortKey + '"></span>' +
@@ -80,10 +62,8 @@
     html += '</div>';
 
     html += '<div class="sidebar-utility">';
-    if (auth) {
-      html += '<div class="sidebar-session">' + escapeHtml(auth.name) +
-        (auth.email ? ' · ' + escapeHtml(auth.email) : '') + '</div>';
-    }
+    html += '<div class="sidebar-session">' + escapeHtml(currentUser.name) + ' · ' +
+      '<span data-i18n="role.' + escapeHtml(currentUser.role) + '"></span></div>';
     html += '<button class="navlink" id="erp-settings-btn" data-i18n-title="topbar.settings">' +
       '<span class="navlink-short">⚙</span><span class="navlink-label" data-i18n="topbar.settings"></span></button>';
     html += '<button class="navlink" id="erp-logout-btn" data-i18n-title="topbar.logout">' +
@@ -107,10 +87,12 @@
     var logoutBtn = document.getElementById("erp-logout-btn");
     if (logoutBtn) logoutBtn.addEventListener("click", logout);
 
+    // Das Panel wird bei jeder Änderung neu aufgebaut, daher erst beim Klick suchen.
     var settingsBtn = document.getElementById("erp-settings-btn");
-    var overlay = document.getElementById("erp-settings-overlay");
-    if (settingsBtn && overlay) {
-      settingsBtn.addEventListener("click", function () { overlay.classList.add("open"); });
+    if (settingsBtn) {
+      settingsBtn.addEventListener("click", function () {
+        document.getElementById("erp-settings-overlay").classList.add("open");
+      });
     }
 
     var collapseBtn = document.getElementById("erp-sidebar-toggle");
@@ -218,13 +200,7 @@
   }
 
   function mount() {
-    requireAuth();
-    var page = document.body.getAttribute("data-page");
-    if (page === "login" || page === "error") return;
-
     var shellMount = document.getElementById("erp-shell-mount");
-    if (!shellMount) return;
-
     var titleKey = document.body.getAttribute("data-title-key") || "";
     var subKey = document.body.getAttribute("data-sub-key") || "";
     var contentHtml = shellMount.innerHTML; // bereits vorhandener Seiteninhalt
@@ -244,15 +220,27 @@
     window.ErpI18n.applyTranslations();
     wireSidebarEvents();
     wireEvents();
-    verifySessionInBackground();
   }
 
-  document.addEventListener("DOMContentLoaded", mount);
+  function start() {
+    var shellMount = document.getElementById("erp-shell-mount");
+    if (!shellMount) return;
+    shellMount.style.visibility = "hidden"; // erst nach der Anmeldeprüfung zeigen
+
+    window.ErpApi.getJson("/auth/me").then(function (user) {
+      currentUser = user;
+      mount();
+      shellMount.style.visibility = "";
+      resolveReady(user);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", start);
 
   document.addEventListener("erp:lang-changed", function () {
     var btn = document.getElementById("erp-sidebar-toggle");
     if (btn) updateCollapseToggleLabel(btn);
   });
 
-  window.ErpShell = { logout: logout, getAuth: getAuth };
+  window.ErpShell = { ready: ready, can: can, logout: logout };
 })();

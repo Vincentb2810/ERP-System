@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rechnungen · ERP</title>
+<title>Rechnungen · Mini-ERP</title>
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body data-page="rechnungen" data-title-key="rechnungen.title" data-sub-key="rechnungen.subtitle">
 
 <div id="erp-shell-mount">
   <div class="panel">
-    <div class="panel-header" style="justify-content:flex-end">
-      <button class="btn btn-ghost" data-i18n="rechnungen.new" data-i18n-title="common.demoDisabled" disabled></button>
-    </div>
     <div class="panel-body flush">
       <table class="ledger">
         <thead>
           <tr>
             <th data-i18n="rechnungen.col.nummer"></th>
             <th data-i18n="rechnungen.col.kunde"></th>
+            <th data-i18n="rechnungen.col.auftrag"></th>
+            <th data-i18n="rechnungen.col.datum"></th>
             <th data-i18n="rechnungen.col.faellig"></th>
             <th class="num" data-i18n="rechnungen.col.betrag"></th>
+            <th class="num" data-i18n="rechnungen.col.offen"></th>
             <th data-i18n="rechnungen.col.status"></th>
           </tr>
         </thead>
@@ -36,36 +36,38 @@
 <script src="js/theme.js"></script>
 <script src="js/currency.js"></script>
 <script src="js/api.js"></script>
-<script src="js/testdata.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/app.js"></script>
 <script>
 (function () {
-  var STATUS = {
-    offen: { cls: "neutral", key: "rechnungen.status.offen" },
-    bezahlt: { cls: "success", key: "rechnungen.status.bezahlt" },
-    ueberfaellig: { cls: "danger", key: "rechnungen.status.ueberfaellig" }
-  };
-  function customerName(id) {
-    var c = window.ERP_TESTDATA.customers.find(function (x) { return x.id === id; });
-    return c ? c.name : id;
-  }
+  var invoices = [];
+
   function render() {
-    var tbody = document.getElementById("rechnungen-tbody");
-    tbody.innerHTML = window.ERP_TESTDATA.invoices.map(function (r) {
-      var s = STATUS[r.status];
-      return '<tr onclick="location.href=\'kunde-detail.html?id=' + r.kundeId + '\'" style="cursor:pointer">' +
-        '<td class="num">' + r.nummer + '</td>' +
-        '<td>' + customerName(r.kundeId) + '</td>' +
-        '<td class="num">' + r.faelligAm + '</td>' +
-        '<td class="num currency" data-eur="' + r.betragEur + '">—</td>' +
-        '<td><span class="badge ' + s.cls + '" data-i18n="' + s.key + '"></span></td>' +
-        '</tr>';
-    }).join("");
-    window.ErpI18n.applyTranslations(tbody);
-    window.ErpApp.refreshCurrencyDisplays(tbody);
+    var app = window.ErpApp, esc = app.escapeHtml;
+    app.fillTable(document.getElementById("rechnungen-tbody"), invoices, 8, function (r) {
+      return '<tr class="clickable" data-customer="' + esc(r.customerId) + '">' +
+        '<td class=\"tab\">' + esc(r.invoiceNumber) + '</td>' +
+        '<td>' + esc(r.customerName) + '</td>' +
+        '<td class=\"tab\">' + esc(r.orderNumber) + '</td>' +
+        '<td class=\"tab\">' + esc(app.formatDate(r.invoiceDate)) + '</td>' +
+        '<td class=\"tab\">' + esc(app.formatDate(r.dueDate)) + '</td>' +
+        '<td class="num">' + app.money(r.amount) + '</td>' +
+        '<td class="num">' + app.money(r.openAmount) + '</td>' +
+        '<td>' + app.badge("invoice", r.status) + '</td></tr>';
+    });
   }
-  document.addEventListener("DOMContentLoaded", render);
+
+  window.ErpShell.ready.then(function () {
+    // Klick auf eine Rechnung öffnet den Kunden (nur mit Leserecht für Kunden)
+    if (window.ErpShell.can("CUSTOMER_READ")) {
+      document.getElementById("rechnungen-tbody").addEventListener("click", function (e) {
+        var row = e.target.closest("tr[data-customer]");
+        if (row) location.href = "kunde-detail.html?id=" + encodeURIComponent(row.getAttribute("data-customer"));
+      });
+    }
+    return window.ErpApi.getJson("/invoices");
+  }).then(function (data) { invoices = data; render(); });
+
   document.addEventListener("erp:lang-changed", render);
   document.addEventListener("erp:currency-changed", render);
 })();

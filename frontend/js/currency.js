@@ -1,4 +1,4 @@
-// Übergreifende Währungsanzeige. Alle Testdaten sind in EUR hinterlegt;
+// Übergreifende Währungsanzeige. Alle Beträge kommen in EUR aus der API;
 // hier wird nur die Anzeige umgerechnet (feste Demo-Kurse, kein Live-FX-Call).
 (function () {
   "use strict";
@@ -24,7 +24,7 @@
     }
   }
 
-  // amountEur: Betrag in Euro (so wie die Testdaten hinterlegt sind)
+  // amountEur: Betrag in Euro (so wie ihn die API liefert)
   function format(amountEur) {
     var code = getCurrency();
     var rate = RATES_FROM_EUR[code] || 1;

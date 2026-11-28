@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Anmelden · ERP</title>
+<title>Anmelden · Mini-ERP</title>
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body data-page="login">
@@ -15,55 +15,28 @@
 
 <div class="auth-shell">
   <div class="auth-card">
-    <div class="mark">EO</div>
+    <div class="mark">ME</div>
     <h1 data-i18n="login.title"></h1>
     <p data-i18n="login.subtitle" style="margin-top:4px"></p>
 
-    <div class="auth-tabs mt-5">
-      <div class="auth-tab active" id="tab-login" data-i18n="login.tab.login"></div>
-      <div class="auth-tab" id="tab-register" data-i18n="login.tab.register"></div>
-    </div>
-
-    <div id="panel-login">
+    <div class="mt-5">
       <div class="auth-error" id="login-error" data-i18n="login.error"></div>
       <form id="login-form">
         <div class="field">
-          <label data-i18n="login.email"></label>
-          <input type="email" id="f-email" autocomplete="email" required>
+          <label for="f-email" data-i18n="login.email"></label>
+          <input type="email" id="f-email" autocomplete="username" required>
         </div>
         <div class="field">
-          <label data-i18n="login.password"></label>
+          <label for="f-password" data-i18n="login.password"></label>
           <input type="password" id="f-password" autocomplete="current-password" required>
         </div>
         <button type="submit" class="btn btn-primary btn-block" data-i18n="login.submit"></button>
-        <p class="field-hint mt-5" data-i18n="login.testhint"></p>
       </form>
-    </div>
 
-    <div id="panel-register" style="display:none">
-      <p class="field-hint" data-i18n="register.hint" style="margin-bottom:16px"></p>
-      <div class="field">
-        <label data-i18n="register.company"></label>
-        <input type="text" disabled placeholder="Testfirma GmbH">
+      <div class="field-hint mt-5">
+        <p data-i18n="login.demo.title" style="margin-bottom:6px"></p>
+        <div id="demo-accounts"></div>
       </div>
-      <div class="field">
-        <label data-i18n="register.industry"></label>
-        <select disabled><option>Großhandel</option></select>
-      </div>
-      <div class="field">
-        <label data-i18n="register.size"></label>
-        <select disabled><option>11–50 Mitarbeitende</option></select>
-      </div>
-      <div class="field">
-        <label data-i18n="register.adminEmail"></label>
-        <input type="email" disabled placeholder="admin@testfirma.de">
-      </div>
-      <div class="field">
-        <label data-i18n="register.plan"></label>
-        <select disabled><option>Standard</option></select>
-      </div>
-      <button type="button" class="btn btn-primary btn-block" disabled data-i18n="register.submit"></button>
-      <p class="field-hint mt-5" data-i18n="register.disabledNote"></p>
     </div>
   </div>
 </div>
@@ -76,45 +49,46 @@
 <script src="js/api.js"></script>
 <script>
 (function () {
-  document.getElementById("tab-login").addEventListener("click", function () {
-    this.classList.add("active");
-    document.getElementById("tab-register").classList.remove("active");
-    document.getElementById("panel-login").style.display = "";
-    document.getElementById("panel-register").style.display = "none";
-  });
-  document.getElementById("tab-register").addEventListener("click", function () {
-    this.classList.add("active");
-    document.getElementById("tab-login").classList.remove("active");
-    document.getElementById("panel-register").style.display = "";
-    document.getElementById("panel-login").style.display = "none";
+  // Demo-Benutzer aus db/demo/V2__demo_data.sql, je Rolle einer
+  var DEMO_ACCOUNTS = [
+    { email: "lena.hoffmann@erp.local", role: "ADMIN" },
+    { email: "mara.schulz@erp.local", role: "SALES" },
+    { email: "sophie.wagner@erp.local", role: "ACCOUNTING" },
+    { email: "felix.braun@erp.local", role: "WAREHOUSE" }
+  ];
+  var DEMO_PASSWORD = "Test1234!";
+
+  function renderDemoAccounts() {
+    var box = document.getElementById("demo-accounts");
+    box.innerHTML = DEMO_ACCOUNTS.map(function (a) {
+      return '<button type="button" class="ctl-btn" data-email="' + a.email + '">' +
+        '<span data-i18n="role.' + a.role + '"></span></button>';
+    }).join("") + '<p>' + window.ErpI18n.t("login.demo.password") + " " + DEMO_PASSWORD + '</p>';
+    window.ErpI18n.applyTranslations(box);
+  }
+
+  document.getElementById("demo-accounts").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-email]");
+    if (!btn) return;
+    document.getElementById("f-email").value = btn.getAttribute("data-email");
+    document.getElementById("f-password").value = DEMO_PASSWORD;
   });
 
   document.getElementById("login-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var email = document.getElementById("f-email").value.trim();
-    var password = document.getElementById("f-password").value;
     var errorBox = document.getElementById("login-error");
     errorBox.classList.remove("show");
 
-    fetch(window.ErpApi.BASE_URL + "/auth/login", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, password: password })
-    })
-      .then(function (res) {
-        if (!res.ok) throw new Error("login-failed");
-        return res.json();
-      })
-      .then(function (user) {
-        localStorage.setItem("erp.auth", JSON.stringify({
-          id: user.id, name: user.name, email: user.email, role: user.role, tutorial: false
-        }));
+    window.ErpApi.postForm("/auth/login", {
+      email: document.getElementById("f-email").value.trim(),
+      password: document.getElementById("f-password").value
+    }, { allowUnauthorized: true }).then(function (res) {
+      if (res.ok) {
         location.href = "index.html";
-      })
-      .catch(function () {
+      } else {
         errorBox.classList.add("show");
-      });
+      }
+    });
   });
 
   document.getElementById("quick-theme").addEventListener("click", function () {
@@ -125,14 +99,15 @@
     var next = window.ErpI18n.getLang() === "de" ? "en" : "de";
     window.ErpI18n.setLang(next);
     document.getElementById("quick-lang").textContent = next.toUpperCase();
+    renderDemoAccounts();
   });
   document.getElementById("quick-lang").textContent = window.ErpI18n.getLang().toUpperCase();
+  renderDemoAccounts();
 
-  try {
-    if (JSON.parse(localStorage.getItem("erp.auth") || "null")) {
-      location.href = "index.html";
-    }
-  } catch (e) {}
+  // Schon angemeldet? Dann direkt zum Dashboard.
+  window.ErpApi.request("/auth/me", { allowUnauthorized: true }).then(function (res) {
+    if (res.ok) location.href = "index.html";
+  });
 })();
 </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nicht erreichbar · ERP</title>
+<title>Nicht erreichbar · Mini-ERP</title>
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body data-page="error">
@@ -34,30 +34,14 @@
 <script src="js/theme.js"></script>
 <script>
 (function () {
-  var params = new URLSearchParams(location.search);
-  var reason = params.get("reason") || "connection";
-  // Nur lokale Seitennamen zulassen (verhindert javascript:-URLs und Weiterleitungen nach außen)
-  var from = params.get("from") || "";
+  // Nur lokale Seitennamen (z. B. "kunden.html") zulassen; verhindert
+  // javascript:-URLs und Weiterleitungen auf fremde Seiten.
+  var from = new URLSearchParams(location.search).get("from") || "";
   if (!/^[A-Za-z0-9_-]+\.html$/.test(from)) from = "index.html";
 
-  var isNotFound = reason === "404";
-
-  document.getElementById("error-code").textContent =
-    (isNotFound ? "ERR · 404" : "ERR · CONNECTION") + " · " + new Date().toISOString();
-
-  document.getElementById("error-stamp").setAttribute(
-    "data-i18n", isNotFound ? "error.stamp404" : "error.stamp"
-  );
-  document.getElementById("error-title").setAttribute(
-    "data-i18n", isNotFound ? "error.404.title" : "error.connection.title"
-  );
-  document.getElementById("error-body").setAttribute(
-    "data-i18n", isNotFound ? "error.404.body" : "error.connection.body"
-  );
-
-  document.getElementById("error-details").textContent =
-    "reason=" + reason + "\nherkunft=" + from + "\nerwartetes backend=" + (window.ERP_API_BASE || "http://localhost:8080/api");
-
+  document.getElementById("error-code").textContent = "ERR · CONNECTION · " + new Date().toISOString();
+  document.getElementById("error-stamp").setAttribute("data-i18n", "error.stamp");
+  document.getElementById("error-details").textContent = "herkunft=" + from + "\napi=" + location.origin + "/api";
   document.getElementById("error-retry").addEventListener("click", function () {
     location.href = from;
   });

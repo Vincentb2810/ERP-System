@@ -1,57 +1,78 @@
-// Wrapper um fetch() für Aufrufe an das Spring-Boot-Backend. Bei
-// Verbindungsproblemen wird auf die Fehlerseite umgeleitet.
+// Zugriff auf die REST-API des Backends. Frontend und API laufen auf demselben
+// Server, daher reichen relative Pfade und das Session-Cookie wird automatisch
+// mitgeschickt.
+//
+// - 401 (nicht angemeldet): Weiterleitung zur Anmeldung
+// - 403 (keine Berechtigung): wird an die Seite durchgereicht
+// - Netzwerkfehler / 5xx: Weiterleitung auf die Fehlerseite
 (function () {
   "use strict";
 
-  var BASE_URL = window.ERP_API_BASE || "http://localhost:8080/api";
-  var TIMEOUT_MS = 6000;
+  var BASE_URL = "/api";
+  var TIMEOUT_MS = 8000;
 
-  function withTimeout(promise, ms) {
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, ms);
-    return { controller: controller, promise: promise(controller.signal).finally(function () { clearTimeout(timer); }) };
+  // CSRF-Schutz: Spring legt das Token im Cookie XSRF-TOKEN ab, bei POST muss
+  // es als Header X-XSRF-TOKEN zurückkommen.
+  function readCsrfCookie() {
+    var match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : null;
   }
 
-  function goToConnectionError() {
-    var here = encodeURIComponent(location.pathname.split("/").pop() || "index.html");
-    location.href = "error.html?reason=connection&from=" + here;
+  function csrfToken() {
+    var token = readCsrfCookie();
+    if (token) return Promise.resolve(token);
+    return fetch(BASE_URL + "/auth/csrf")
+      .then(function (res) { return res.json(); })
+      .then(function (data) { return readCsrfCookie() || data.token; });
+  }
+
+  // Promise, das nie erfüllt wird: Die Seite wird gerade verlassen, die
+  // aufrufende Seite soll nichts mehr rendern.
+  function leavePage(url) {
+    location.href = url;
+    return new Promise(function () {});
   }
 
   function request(path, options) {
     options = options || {};
-    var url = /^https?:\/\//.test(path) ? path : BASE_URL + path;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
 
-    var wrapped = withTimeout(function (signal) {
-      return fetch(url, Object.assign({ credentials: "include" }, options, { signal: signal }));
-    }, options.timeout || TIMEOUT_MS);
-
-    return wrapped.promise
+    return fetch(BASE_URL + path, Object.assign({}, options, { signal: controller.signal }))
+      .finally(function () { clearTimeout(timer); })
       .then(function (res) {
-       if (res.status === 401) {
-         location.href = "login.html";
-         throw new Error("not-authenticated");
-        }
-        if (!res.ok && res.status >= 500) {
-         throw new Error("server-error-" + res.status);
-       }
-       return res;
+        if (res.status === 401 && !options.allowUnauthorized) return leavePage("login.html");
+        if (res.status >= 500) return Promise.reject(new Error("server-error-" + res.status));
+        return res;
       })
-      .catch(function (err) {
-        if (err.message !== "not-authenticated" && !options.silent) goToConnectionError();
-        throw err;
+      .catch(function () {
+        var here = encodeURIComponent(location.pathname.split("/").pop() || "index.html");
+        return leavePage("error.html?from=" + here);
       });
   }
 
-  window.ErpApi = {
-    BASE_URL: BASE_URL,
-    get: function (path, options) { return request(path, Object.assign({ method: "GET" }, options)); },
-    post: function (path, body, options) {
+  // GET, liefert das JSON bzw. null bei 403 (keine Berechtigung) und 404.
+  function getJson(path) {
+    return request(path).then(function (res) {
+      if (res.status === 403 || res.status === 404) return null;
+      return res.json();
+    });
+  }
+
+  // POST als Formular (Login/Logout), mit CSRF-Token.
+  function postForm(path, fields, options) {
+    return csrfToken().then(function (token) {
       return request(path, Object.assign({
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        headers: { "X-XSRF-TOKEN": token },
+        body: new URLSearchParams(fields || {})
       }, options));
-    },
-    goToConnectionError: goToConnectionError
+    });
+  }
+
+  window.ErpApi = {
+    request: request,
+    getJson: getJson,
+    postForm: postForm
   };
 })();
