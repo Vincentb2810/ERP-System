@@ -1,6 +1,7 @@
 package com.nebenprojekt.backend.lager;
 
 import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 
 @Entity
@@ -9,25 +10,21 @@ public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
-    @Column(name = "article_number", nullable = false, unique = true, length = 50)
+    @Column(nullable = false, unique = true, length = 50)
     private String articleNumber;
 
-    @Column(name = "name", nullable = false, length = 255)
+    @Column(nullable = false)
     private String name;
 
-    @Column(name = "net_price", nullable = false, precision = 12, scale = 2)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal netPrice;
 
-    protected Product() {
-    }
+    @OneToOne(mappedBy = "product", fetch = FetchType.LAZY)
+    private Stock stock;
 
-    public Product(String articleNumber, String name, BigDecimal netPrice) {
-        this.articleNumber = articleNumber;
-        this.name = name;
-        this.netPrice = netPrice;
+    protected Product() {
     }
 
     public Long getId() {
@@ -46,15 +43,8 @@ public class Product {
         return netPrice;
     }
 
-    public void setArticleNumber(String articleNumber) {
-        this.articleNumber = articleNumber;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setNetPrice(BigDecimal netPrice) {
-        this.netPrice = netPrice;
+    /** Lagerbestand; 0, falls für das Produkt noch kein Bestand angelegt ist. */
+    public int getStockQuantity() {
+        return stock == null ? 0 : stock.getQuantity();
     }
 }

@@ -2,28 +2,32 @@ package com.nebenprojekt.backend.rechnung;
 
 import com.nebenprojekt.backend.bestellung.SalesOrder;
 import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * Rechnung zu genau einem Auftrag. Einen Status speichert die Tabelle bewusst
+ * nicht: Er ergibt sich aus Zahlungen und Fälligkeit, siehe {@link InvoiceStatus}.
+ */
 @Entity
 @Table(name = "invoice")
 public class Invoice {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
-    @Column(name = "invoice_number", nullable = false, unique = true, length = 30)
+    @Column(nullable = false, unique = true, length = 30)
     private String invoiceNumber;
 
-    @Column(name = "invoice_date", nullable = false)
+    @Column(nullable = false)
     private LocalDate invoiceDate;
 
-    @Column(name = "due_date", nullable = false)
+    @Column(nullable = false)
     private LocalDate dueDate;
 
-    @Column(name = "amount", nullable = false, precision = 12, scale = 2)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)

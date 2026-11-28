@@ -1,17 +1,15 @@
--- ERP System fuer Order-to-Cash
--- Uebersetzt aus dem ERM siehe Teams
---Zu klärende Fragen. Was für Produkte kommen in die Datenbank.
---Quantity ist die Frage ob wir dort nicht das Limit sprengen wenn wir die Anzahl nicht cappen. Im Hinblick auf die DB dann
---Was für Rollen willst du haben für den Zugang. (Wahrscheinlich Admin, User, Großkunde, etc.?)
---"Überlegung bei Customer nicht vielleicht Geburtsdatum einbauen, könnte man später vielleicht mal testen ob man so nicht eine autmatische benachrichtigung rein bekommt yk."
+-- Datenbankschema des Mini-ERP (Order-to-Cash)
+-- Rollen und Rechte, Benutzer, Kunden, Produkte mit Lagerbestand,
+-- Aufträge mit Positionen, Rechnungen und Zahlungen.
+
 -- Rollen und Rechte
 CREATE TABLE role (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE -- <----Warum Unique?
+    name VARCHAR(50) NOT NULL UNIQUE
 );
 CREATE TABLE permission (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name VARCHAR(100) NOT NULL UNIQUE -- <----Warum Unique?
+    name VARCHAR(100) NOT NULL UNIQUE
 );
 -- n:m Role <-> Permission
 CREATE TABLE role_permission (
@@ -19,12 +17,11 @@ CREATE TABLE role_permission (
     permission_id BIGINT NOT NULL REFERENCES permission (id),
     PRIMARY KEY (role_id, permission_id)
 );
--- "user" in PostgreSQL schon "reserviert" deswegen app_user
+-- "user" ist in PostgreSQL ein reserviertes Wort, daher app_user
 CREATE TABLE app_user (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    -- gehasht speichern (BCrypt), nie im Klartext <-- Wie genau funktioniert das? | Doku ist nicht beschrieben. Könntest du das dort bisschen genauer erklären!
+    password VARCHAR(255) NOT NULL, -- BCrypt-Hash, nie Klartext
     name VARCHAR(255) NOT NULL,
     role_id BIGINT NOT NULL REFERENCES role (id)
 );
@@ -47,7 +44,7 @@ CREATE TABLE stock (
     product_id BIGINT NOT NULL UNIQUE REFERENCES product (id),
     quantity INT NOT NULL DEFAULT 0 CHECK (quantity >= 0)
 );
--- Bestellung, Positionen
+-- Aufträge und Positionen
 CREATE TABLE sales_order (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     order_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -74,8 +71,8 @@ CREATE TABLE order_position (
     -- Preis-Snapshot zum Bestellzeitpunkt
     UNIQUE (sales_order_id, product_id)
 );
--- Rechnung, Zahlung
--- 1:1 zu Sales_Order (UNIQUE damit keine doppelte Rechnungen vorkommen)
+-- Rechnungen und Zahlungen
+-- 1:1 zu sales_order (UNIQUE verhindert doppelte Rechnungen)
 CREATE TABLE invoice (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     invoice_number VARCHAR(30) NOT NULL UNIQUE,
@@ -94,8 +91,7 @@ CREATE TABLE payment (
     ),
     invoice_id BIGINT NOT NULL REFERENCES invoice (id)
 );
--- Indizes auf Fremdschlüssel (Bei PostgreSQL nicht automatisch angelegt)
--- ---------------------------------------------------------
+-- Indizes auf Fremdschlüssel (legt PostgreSQL nicht automatisch an)
 CREATE INDEX idx_app_user_role ON app_user (role_id);
 CREATE INDEX idx_sales_order_customer ON sales_order (customer_id);
 CREATE INDEX idx_sales_order_user ON sales_order (user_id);

@@ -1,10 +1,13 @@
--- Testdaten fuer das ERP (Order-to-Cash)
--- Laeuft nach V1__init.sql. IDs werden explizit gesetzt (OVERRIDING SYSTEM VALUE),
--- damit die Referenzen lesbar bleiben. Am Ende werden die Identity-Sequenzen nachgezogen.
+-- Demo-Daten für das Mini-ERP (Order-to-Cash)
+-- Werden nur im Profil "demo" geladen (Standard beim lokalen Start), siehe
+-- application-demo.properties. In anderen Umgebungen bleibt die DB leer.
 --
--- Login fuer ALLE Test-User: Passwort "Test1234!"
--- Gespeichert als BCrypt-Hash (Kostenfaktor 10), kompatibel mit Spring Securitys BCryptPasswordEncoder.
--- Bezugsdatum der Testdaten: Oktober 2026 (ueberfaellige / offene Rechnungen relativ dazu).
+-- IDs werden explizit gesetzt (OVERRIDING SYSTEM VALUE), damit die Referenzen
+-- lesbar bleiben. Am Ende werden die Identity-Sequenzen nachgezogen.
+--
+-- Login für ALLE Demo-Benutzer: Passwort "Test1234!"
+-- (BCrypt-Hash, Kostenfaktor 10, kompatibel mit Spring Securitys BCryptPasswordEncoder)
+-- Bezugsdatum der Daten: Oktober 2026.
 
 -- Rollen
 INSERT INTO role (id, name) OVERRIDING SYSTEM VALUE VALUES
@@ -173,7 +176,7 @@ INSERT INTO payment (amount, payment_date, payment_method, invoice_id) VALUES
     (2000.00, '2026-10-01', 'BANK_TRANSFER', 5);
 
 -- Identity-Sequenzen hinter die gesetzten IDs schieben,
--- sonst kracht der naechste INSERT aus der App mit Duplicate Key
+-- sonst schlägt der nächste INSERT aus der App mit Duplicate Key fehl
 SELECT setval(pg_get_serial_sequence('role', 'id'),           (SELECT MAX(id) FROM role));
 SELECT setval(pg_get_serial_sequence('permission', 'id'),     (SELECT MAX(id) FROM permission));
 SELECT setval(pg_get_serial_sequence('app_user', 'id'),       (SELECT MAX(id) FROM app_user));

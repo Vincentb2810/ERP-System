@@ -2,6 +2,7 @@ package com.nebenprojekt.backend.bestellung;
 
 import com.nebenprojekt.backend.lager.Product;
 import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 
 @Entity
@@ -10,7 +11,6 @@ public class OrderPosition {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -21,10 +21,11 @@ public class OrderPosition {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @Column(name = "quantity", nullable = false)
+    @Column(nullable = false)
     private Integer quantity;
 
-    @Column(name = "unit_price", nullable = false, precision = 12, scale = 2)
+    /** Preis-Snapshot zum Bestellzeitpunkt. */
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal unitPrice;
 
     protected OrderPosition() {
@@ -48,5 +49,9 @@ public class OrderPosition {
 
     public BigDecimal getUnitPrice() {
         return unitPrice;
+    }
+
+    public BigDecimal getLineTotal() {
+        return unitPrice.multiply(BigDecimal.valueOf(quantity));
     }
 }

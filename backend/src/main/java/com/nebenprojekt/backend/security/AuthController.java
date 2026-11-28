@@ -2,72 +2,49 @@ package com.nebenprojekt.backend.security;
 
 import com.nebenprojekt.backend.benutzer.AppUser;
 import com.nebenprojekt.backend.benutzer.AppUserRepository;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
+/**
+ * Login und Logout übernimmt Spring Security selbst (siehe SecurityConfig):
+ * POST /api/auth/login und POST /api/auth/logout.
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final AuthenticationManager authenticationManager;
-    private final AppUserRepository appUserRepository;
-    private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
+    private final AppUserRepository userRepository;
 
-    public AuthController(AuthenticationManager authenticationManager, AppUserRepository appUserRepository) {
-        this.authenticationManager = authenticationManager;
-        this.appUserRepository = appUserRepository;
-    }
-
-    @PostMapping("/login")
-    public CurrentUserResponse login(@RequestBody LoginRequest body, HttpServletRequest request,
-            HttpServletResponse response) {
-        Authentication authResult;
-        try {
-            authResult = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(body.email(), body.password()));
-        } catch (AuthenticationException e) {
-            throw new BadCredentialsException("E-Mail oder Passwort falsch");
-        }
-
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authResult);
-        SecurityContextHolder.setContext(context);
-        securityContextRepository.saveContext(context, request, response);
-
-        return toResponse(appUserRepository.findByEmail(body.email()).orElseThrow());
-    }
-
-    @PostMapping("/logout")
-    public void logout(HttpServletRequest request) {
-        HttpSession session = request.getSession(false);
-        if (session != null) {
-            session.invalidate();
-        }
-        SecurityContextHolder.clearContext();
+    public AuthController(AppUserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/me")
+    @Transactional(readOnly = true)
     public CurrentUserResponse me(Authentication authentication) {
-        if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {
-            throw new BadCredentialsException("Nicht eingeloggt");
-        }
-        AppUser user = appUserRepository.findByEmail(authentication.getName()).orElseThrow();
-        return toResponse(user);
+        AppUser user = userRepository.findByEmail(authentication.getName()).orElseThrow();
+        return new CurrentUserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole().getName(),
+                authentication.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .filter(a -> !a.startsWith("ROLE_"))
+                        .sorted()
+                        .toList());
     }
 
-    private CurrentUserResponse toResponse(AppUser user) {
-        return new CurrentUserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole().getName());
+    /**
+     * Liefert das CSRF-Token und setzt dabei das Cookie XSRF-TOKEN. Das Frontend
+     * ruft das vor dem ersten POST auf und schickt das Token als Header
+     * X-XSRF-TOKEN mit.
+     */
+    @GetMapping("/csrf")
+    public Map<String, String> csrf(CsrfToken token) {
+        return Map.of("headerName", token.getHeaderName(), "token", token.getToken());
     }
 }
